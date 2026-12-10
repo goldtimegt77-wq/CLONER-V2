@@ -125,4 +125,8 @@
     <string name="device_brand_title">Merek HP</string>
     <string name="device_build_hint">Contoh model: SM-S918B. Perubahan ini belum tentu terbaca oleh semua aplikasi. Jika HP Anda Xiaomi, Redmi, atau POCO, sebaiknya jangan ubah merek.</string>
     <string name="device_saved">Tersimpan. Aplikasi dihentikan, buka lagi untuk memakai pengaturan baru.</string>
+    <string name="device_search_place_hint">Cari nama tempat di Indonesia (contoh: Monas Jakarta)</string>
+    <string name="place_not_found">Tempat tidak ditemukan</string>
+    <string name="place_search_error">Gagal mencari tempat. Periksa koneksi internet.</string>
+    <string name="searching_place">Mencari tempat&#8230;</string>
 </resources>
