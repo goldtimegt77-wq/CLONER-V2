@@ -1,8 +1,12 @@
 package top.niunaijun.blackboxa.view.gms
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import android.widget.Switch
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -11,6 +15,7 @@ import com.afollestad.materialdialogs.MaterialDialog
 import top.niunaijun.blackboxa.R
 import top.niunaijun.blackboxa.bean.GmsBean
 import top.niunaijun.blackboxa.databinding.ActivityGmsBinding
+import top.niunaijun.blackboxa.util.GmsDiagnostic
 import top.niunaijun.blackboxa.util.InjectionUtil
 import top.niunaijun.blackboxa.util.inflate
 import top.niunaijun.blackboxa.util.toast
@@ -32,6 +37,37 @@ class GmsManagerActivity : LoadingActivity() {
         initViewModel()
 
         initRecyclerView()
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menu.add(0, MENU_DIAGNOSE, 0, "Diagnosa GMS").setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == MENU_DIAGNOSE) {
+            showDiagnostic()
+            return true
+        }
+        return super.onOptionsItemSelected(item)
+    }
+
+    private fun showDiagnostic() {
+        val report = try {
+            GmsDiagnostic.build()
+        } catch (t: Throwable) {
+            "Gagal membuat laporan: ${t.javaClass.simpleName}: ${t.message}"
+        }
+        MaterialDialog(this).show {
+            title(text = "Diagnosa GMS")
+            message(text = report)
+            positiveButton(R.string.done)
+            negativeButton(text = "Salin") {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("diagnosa-gms", report))
+                toast("Laporan disalin")
+            }
+        }
     }
 
     private fun initViewModel() {
@@ -120,6 +156,8 @@ class GmsManagerActivity : LoadingActivity() {
 
 
     companion object{
+        private const val MENU_DIAGNOSE = 1001
+
         fun start(context: Context){
             val intent = Intent(context,GmsManagerActivity::class.java)
             context.startActivity(intent)
