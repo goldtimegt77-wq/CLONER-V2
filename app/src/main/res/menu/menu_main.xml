@@ -16,6 +16,11 @@
             app:showAsAction="never" />
 
     <item
+            android:id="@+id/main_playstore"
+            android:title="Play Store"
+            app:showAsAction="never" />
+
+    <item
             android:id="@+id/main_help"
             android:title="@string/help_menu"
             app:showAsAction="never" />

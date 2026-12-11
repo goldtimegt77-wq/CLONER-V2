@@ -25,7 +25,7 @@ object GmsDiagnostic {
         sb.appendLine()
 
         sb.appendLine("-- Di HP (asli) --")
-        for (pkg in PACKAGES) {
+        for (pkg in PACKAGES + listOf("com.huawei.hwid", "com.huawei.appmarket")) {
             try {
                 val info = BlackBoxCore.getPackageManager().getPackageInfo(pkg, 0)
                 val splits = info.splitNames?.size ?: 0

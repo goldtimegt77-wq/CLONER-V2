@@ -6,6 +6,7 @@ import android.util.Log
 import android.widget.Toast
 import top.niunaijun.blackbox.BlackBoxCore
 import top.niunaijun.blackboxa.R
+import top.niunaijun.blackboxa.util.PlayStoreUtil
 
 /**
  * Pintu masuk untuk pintasan layar depan. Tidak menampilkan UI: langsung membuka aplikasi ganda
@@ -16,6 +17,20 @@ class ShortcutActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Pintasan Play Store: buka aplikasi ASLI di HP utama (bukan di ruang ganda).
+        val hostPkg = intent?.getStringExtra("host_pkg")
+        if (!hostPkg.isNullOrEmpty()) {
+            if (!PlayStoreUtil.launch(this)) {
+                Toast.makeText(
+                    this,
+                    "Toko aplikasi tidak ditemukan. Buka aplikasi Penggandaan > menu > Play Store untuk panduan.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            finish()
+            return
+        }
 
         val pkg = intent?.getStringExtra("pkg")
         val userId = intent?.getIntExtra("userId", 0) ?: 0

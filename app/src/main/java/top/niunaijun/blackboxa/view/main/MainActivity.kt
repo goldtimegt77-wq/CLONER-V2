@@ -25,6 +25,7 @@ import top.niunaijun.blackboxa.app.App
 import top.niunaijun.blackboxa.app.AppManager
 import top.niunaijun.blackboxa.databinding.ActivityMainBinding
 import top.niunaijun.blackboxa.util.AppLock
+import top.niunaijun.blackboxa.util.PlayStoreUtil
 import top.niunaijun.blackboxa.util.Resolution
 import top.niunaijun.blackboxa.util.toast
 import top.niunaijun.blackboxa.util.inflate
@@ -542,6 +543,9 @@ class MainActivity : LoadingActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         try {
             when (item.itemId) {
+                R.id.main_playstore -> {
+                    PlayStoreUtil.showDialog(this)
+                }
                 R.id.main_help -> {
                     showHelpDialog(null)
                 }
