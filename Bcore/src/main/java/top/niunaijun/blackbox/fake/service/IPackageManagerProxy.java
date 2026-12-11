@@ -133,11 +133,6 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             String packageName = (String) args[0];
             int flags = MethodParameterUtils.toInt(args[1]);
             
-            
-            if ("com.android.vending".equals(packageName)) {
-                return createFakeGooglePlayServicesPackageInfo();
-            }
-            
             PackageInfo packageInfo = BlackBoxCore.getBPackageManager().getPackageInfo(packageName, flags, BlackBoxCore.getUserId());
             if (packageInfo != null) {
                 
@@ -153,6 +148,11 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                     }
                 }
                 return packageInfo;
+            }
+            // Play Store belum dipasang di lingkungan ganda ini: beri info pengganti.
+            // Data asli (jika sudah terpasang di lingkungan ganda) diutamakan di atas.
+            if ("com.android.vending".equals(packageName)) {
+                return createFakeGooglePlayServicesPackageInfo();
             }
             if (AppSystemEnv.isOpenPackage(packageName)) {
                 return method.invoke(who, args);

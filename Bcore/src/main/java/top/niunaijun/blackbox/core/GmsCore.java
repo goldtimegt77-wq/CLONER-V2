@@ -75,6 +75,12 @@ public class GmsCore {
     }
 
     public static InstallResult installGApps(int userId) {
+        // Layanan Google di lingkungan ganda disalin dari yang terpasang di HP ini.
+        // Tanpa GMS asli di HP, tidak ada yang bisa disalin dan login Google tidak akan jalan.
+        if (!isSupportGms()) {
+            return new InstallResult().installError(GMS_PKG,
+                    "Google Play Services tidak ditemukan di HP ini, jadi tidak bisa disalin ke lingkungan ganda.");
+        }
         Set<String> googleApps = new HashSet<>();
 
         googleApps.addAll(GOOGLE_SERVICE);
