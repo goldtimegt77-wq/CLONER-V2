@@ -32,6 +32,8 @@ import top.niunaijun.blackboxa.bean.AppInfo
 import top.niunaijun.blackboxa.databinding.FragmentAppsBinding
 import top.niunaijun.blackboxa.util.InjectionUtil
 import top.niunaijun.blackboxa.util.ShortcutUtil
+import top.niunaijun.blackboxa.app.App
+import top.niunaijun.blackboxa.biz.cache.AppSharedPreferenceDelegate
 import top.niunaijun.blackboxa.util.inflate
 import top.niunaijun.blackboxa.util.MemoryManager
 import top.niunaijun.blackboxa.util.toast
@@ -54,6 +56,9 @@ class AppsFragment : Fragment() {
     // menyimpan status mode "Buka Bersama" khusus ruang ini. mAdapter sendiri bertipe
     // RVAdapter<AppInfo> (pembungkus dari library), jadi tidak punya properti ini.
     private lateinit var appsAdapter: AppsAdapter
+
+    // Info batasan "Buka Bersama" cukup ditampilkan sekali saja, tidak di setiap pemakaian.
+    private var mShowMultiLaunchInfo by AppSharedPreferenceDelegate(App.getContext(), true)
 
     private val viewBinding: FragmentAppsBinding by inflate()
 
@@ -363,12 +368,16 @@ class AppsFragment : Fragment() {
             appsAdapter.selectionMode = true
             appsAdapter.selectedPackages.clear()
             appsAdapter.selectedPackages.add(firstPackage)
+            touchCallBack?.dragEnabled = false
             mAdapter.notifyDataSetChanged()
             updateMultiLaunchBar()
-            MaterialDialog(requireContext()).show {
-                title(R.string.app_multi_select)
-                message(R.string.multi_launch_info)
-                positiveButton(R.string.done)
+            if (mShowMultiLaunchInfo) {
+                mShowMultiLaunchInfo = false
+                MaterialDialog(requireContext()).show {
+                    title(R.string.app_multi_select)
+                    message(R.string.multi_launch_info)
+                    positiveButton(R.string.done)
+                }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error entering selection mode: ${e.message}")
@@ -379,6 +388,7 @@ class AppsFragment : Fragment() {
         try {
             appsAdapter.selectionMode = false
             appsAdapter.selectedPackages.clear()
+            touchCallBack?.dragEnabled = searchQuery.isBlank()
             if (this::mAdapter.isInitialized) mAdapter.notifyDataSetChanged()
             viewBinding.multiLaunchBar.visibility = View.GONE
         } catch (e: Exception) {
@@ -428,8 +438,12 @@ class AppsFragment : Fragment() {
 
     private fun setOnLongClick() {
         try {
-            mAdapter.setItemLongClickListener { view, data, _ ->
+            mAdapter.setItemLongClickListener { view, data, position ->
                 try {
+                    if (appsAdapter.selectionMode) {
+                        toggleSelection(data.packageName, position)
+                        return@setItemLongClickListener true
+                    }
                     popupMenu = PopupMenu(requireContext(),view).also {
                         it.inflate(R.menu.app_menu)
                         it.setOnMenuItemClickListener { item ->

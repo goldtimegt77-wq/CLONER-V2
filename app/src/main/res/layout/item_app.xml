@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:app="http://schemas.android.com/apk/res-auto"
+        xmlns:tools="http://schemas.android.com/tools"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="4dp"
@@ -35,14 +36,21 @@
                 app:text_color="@color/white"
                 app:text_size="8sp" />
 
-        <CheckBox
+        <TextView
                 android:id="@+id/checkSelect"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:layout_gravity="top|end"
+                android:background="@drawable/bg_select_empty"
                 android:clickable="false"
                 android:focusable="false"
-                android:visibility="gone" />
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="&#10003;" />
     </FrameLayout>
 
     <TextView

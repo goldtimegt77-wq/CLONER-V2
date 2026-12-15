@@ -84,10 +84,16 @@ class AppsAdapter : RVHolderFactory() {
                 }
                 
                 if (selectionMode) {
+                    val isPicked = selectedPackages.contains(item.packageName)
                     binding.checkSelect.visibility = View.VISIBLE
-                    binding.checkSelect.isChecked = selectedPackages.contains(item.packageName)
+                    binding.checkSelect.text = if (isPicked) "\u2713" else ""
+                    binding.checkSelect.setBackgroundResource(
+                        if (isPicked) R.drawable.bg_select_filled else R.drawable.bg_select_empty
+                    )
+                    binding.icon.alpha = if (isPicked) 0.55f else 1f
                 } else {
                     binding.checkSelect.visibility = View.GONE
+                    binding.icon.alpha = 1f
                 }
                 
                 
@@ -172,8 +178,12 @@ class AppsAdapter : RVHolderFactory() {
                 binding.name.text = item.name ?: "Aplikasi tanpa nama"
                 binding.cornerLabel.visibility = View.INVISIBLE
                 if (selectionMode) {
+                    val isPicked = selectedPackages.contains(item.packageName)
                     binding.checkSelect.visibility = View.VISIBLE
-                    binding.checkSelect.isChecked = selectedPackages.contains(item.packageName)
+                    binding.checkSelect.text = if (isPicked) "\u2713" else ""
+                    binding.checkSelect.setBackgroundResource(
+                        if (isPicked) R.drawable.bg_select_filled else R.drawable.bg_select_empty
+                    )
                 } else {
                     binding.checkSelect.visibility = View.GONE
                 }
