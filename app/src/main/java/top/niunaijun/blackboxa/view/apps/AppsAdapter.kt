@@ -28,6 +28,12 @@ class AppsAdapter : RVHolderFactory() {
         private val DEFAULT_ICON_COLOR = Color.parseColor("#CCCCCC")
     }
 
+    // Status mode "Buka Bersama" milik adapter INI saja (satu adapter = satu ruang),
+    // supaya pilihan di satu ruang tidak ikut muncul saat pindah ke ruang lain.
+    // "inner class" di bawah membaca properti ini langsung lewat referensi ke adapter ini.
+    var selectionMode: Boolean = false
+    val selectedPackages: MutableSet<String> = mutableSetOf()
+
     override fun createViewHolder(parent: ViewGroup?, viewType: Int, item: Any): RVHolder<out Any> {
         return try {
             AppsVH(inflate(R.layout.item_app, parent))
@@ -38,7 +44,7 @@ class AppsAdapter : RVHolderFactory() {
         }
     }
 
-    class AppsVH(itemView: View) : RVHolder<AppInfo>(itemView) {
+    inner class AppsVH(itemView: View) : RVHolder<AppInfo>(itemView) {
         val binding = ItemAppBinding.bind(itemView)
         private var currentIcon: Drawable? = null
         private var isAttached = false
@@ -75,6 +81,13 @@ class AppsAdapter : RVHolderFactory() {
                     binding.cornerLabel.visibility = View.VISIBLE
                 } else {
                     binding.cornerLabel.visibility = View.INVISIBLE
+                }
+                
+                if (selectionMode) {
+                    binding.checkSelect.visibility = View.VISIBLE
+                    binding.checkSelect.isChecked = selectedPackages.contains(item.packageName)
+                } else {
+                    binding.checkSelect.visibility = View.GONE
                 }
                 
                 
@@ -149,7 +162,7 @@ class AppsAdapter : RVHolderFactory() {
     }
 
     
-    class FallbackAppsVH(itemView: View) : RVHolder<AppInfo>(itemView) {
+    inner class FallbackAppsVH(itemView: View) : RVHolder<AppInfo>(itemView) {
         val binding = ItemAppBinding.bind(itemView)
 
         override fun setContent(item: AppInfo, isSelected: Boolean, payload: Any?) {
@@ -158,6 +171,12 @@ class AppsAdapter : RVHolderFactory() {
                 binding.icon.setImageDrawable(ColorDrawable(DEFAULT_ICON_COLOR))
                 binding.name.text = item.name ?: "Aplikasi tanpa nama"
                 binding.cornerLabel.visibility = View.INVISIBLE
+                if (selectionMode) {
+                    binding.checkSelect.visibility = View.VISIBLE
+                    binding.checkSelect.isChecked = selectedPackages.contains(item.packageName)
+                } else {
+                    binding.checkSelect.visibility = View.GONE
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "Error in fallback ViewHolder: ${e.message}")
             }

@@ -161,10 +161,14 @@ class AppsFragment : Fragment() {
             val itemTouchHelper = ItemTouchHelper(touchCallBack)
             itemTouchHelper.attachToRecyclerView(viewBinding.recyclerView)
 
-            mAdapter.setItemClickListener { _, data, _ ->
+            mAdapter.setItemClickListener { _, data, position ->
                 try {
-                    showLoading()
-                    viewModel.launchApk(data.packageName, userID)
+                    if (mAdapter.selectionMode) {
+                        toggleSelection(data.packageName, position)
+                    } else {
+                        showLoading()
+                        viewModel.launchApk(data.packageName, userID)
+                    }
                 } catch (e: Exception) {
                     Log.e(TAG, "Error launching app: ${e.message}")
                     hideLoading()
@@ -347,6 +351,75 @@ class AppsFragment : Fragment() {
         }
     }
 
+    /** Masuk ke mode pilih untuk fitur "Buka Bersama", dengan [firstPackage] langsung dicentang. */
+    private fun enterSelectionMode(firstPackage: String) {
+        try {
+            mAdapter.selectionMode = true
+            mAdapter.selectedPackages.clear()
+            mAdapter.selectedPackages.add(firstPackage)
+            mAdapter.notifyDataSetChanged()
+            updateMultiLaunchBar()
+            MaterialDialog(requireContext()).show {
+                title(R.string.app_multi_select)
+                message(R.string.multi_launch_info)
+                positiveButton(R.string.done)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error entering selection mode: ${e.message}")
+        }
+    }
+
+    private fun exitSelectionMode() {
+        try {
+            mAdapter.selectionMode = false
+            mAdapter.selectedPackages.clear()
+            if (this::mAdapter.isInitialized) mAdapter.notifyDataSetChanged()
+            viewBinding.multiLaunchBar.visibility = View.GONE
+        } catch (e: Exception) {
+            Log.e(TAG, "Error exiting selection mode: ${e.message}")
+        }
+    }
+
+    private fun toggleSelection(packageName: String, position: Int) {
+        try {
+            if (mAdapter.selectedPackages.contains(packageName)) {
+                mAdapter.selectedPackages.remove(packageName)
+            } else {
+                mAdapter.selectedPackages.add(packageName)
+            }
+            mAdapter.notifyItemChanged(position)
+            updateMultiLaunchBar()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error toggling selection: ${e.message}")
+        }
+    }
+
+    private fun updateMultiLaunchBar() {
+        try {
+            val count = mAdapter.selectedPackages.size
+            viewBinding.multiLaunchBar.visibility = if (count > 0) View.VISIBLE else View.GONE
+            viewBinding.multiLaunchCount.text = getString(R.string.multi_launch_count, count)
+        } catch (e: Exception) {
+            Log.e(TAG, "Error updating multi launch bar: ${e.message}")
+        }
+    }
+
+    private fun launchSelectedTogether() {
+        try {
+            val selected = mAdapter.selectedPackages.toList()
+            if (selected.isEmpty()) {
+                toast(R.string.multi_launch_empty)
+                return
+            }
+            showLoading()
+            toast(getString(R.string.multi_launch_opening, selected.size))
+            viewModel.launchTogether(selected, userID)
+        } catch (e: Exception) {
+            Log.e(TAG, "Error launching selected apps together: ${e.message}")
+            hideLoading()
+        }
+    }
+
     private fun setOnLongClick() {
         try {
             mAdapter.setItemLongClickListener { view, data, _ ->
@@ -383,6 +456,10 @@ class AppsFragment : Fragment() {
                                     R.id.app_device_info -> {
                                         showDeviceInfo(data)
                                     }
+
+                                    R.id.app_multi_select -> {
+                                        enterSelectionMode(data.packageName)
+                                    }
                                 }
                                 return@setOnMenuItemClickListener true
                             } catch (e: Exception) {
@@ -405,6 +482,22 @@ class AppsFragment : Fragment() {
         try {
             viewBinding.stateView.showLoading()
             viewModel.getInstalledApps(userID)
+
+            viewBinding.multiLaunchCancel.setOnClickListener { exitSelectionMode() }
+            viewBinding.multiLaunchGo.setOnClickListener { launchSelectedTogether() }
+
+            viewModel.multiLaunchLiveData.observe(viewLifecycleOwner) { result ->
+                try {
+                    hideLoading()
+                    val (success, total) = result
+                    exitSelectionMode()
+                    if (total > 0) {
+                        toast(getString(R.string.multi_launch_count, success) + " / $total")
+                    }
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error observing multi launch result: ${e.message}")
+                }
+            }
             viewModel.appsLiveData.observe(viewLifecycleOwner) {
                 try {
                     if (it != null) {

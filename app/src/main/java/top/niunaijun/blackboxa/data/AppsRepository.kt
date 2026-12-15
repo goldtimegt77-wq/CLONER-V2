@@ -437,6 +437,16 @@ class AppsRepository {
         }
     }
 
+    /** Dipakai fitur "Buka Bersama": membuka satu aplikasi sebagai jendela/task terpisah. */
+    fun launchApkMultiWindow(packageName: String, userId: Int): Boolean {
+        return try {
+            BlackBoxCore.get().launchApkMultiWindow(packageName, userId)
+        } catch (e: Exception) {
+            Log.e(TAG, "Error launching APK (multi window): ${e.message}")
+            false
+        }
+    }
+
     fun clearApkData(packageName: String, userID: Int, resultLiveData: MutableLiveData<String>) {
         try {
             BlackBoxCore.get().clearPackage(packageName, userID)

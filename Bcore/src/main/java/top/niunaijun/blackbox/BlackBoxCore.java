@@ -1122,6 +1122,32 @@ public class BlackBoxCore extends ClientConfiguration {
         startActivity(launchIntentForPackage, userId);
         return true;
     }
+
+    /**
+     * Buka aplikasi sebagai task/jendela tersendiri, dipakai fitur "Buka Bersama" agar
+     * beberapa ruangan bisa dibuka berdampingan. Beda dengan {@link #launchApk}: memakai
+     * FLAG_ACTIVITY_MULTIPLE_TASK supaya tidak menumpuk ke jendela ruangan yang sudah
+     * terbuka, dan FLAG_ACTIVITY_LAUNCH_ADJACENT supaya diletakkan berdampingan pada HP
+     * yang mendukung layar terbagi/jendela mengambang. Pada HP yang tidak mendukung,
+     * flag ini diabaikan sistem dan aplikasi tetap terbuka seperti biasa (sebagai task
+     * terpisah yang bisa dipindah lewat tombol Aplikasi Terbaru).
+     */
+    public boolean launchApkMultiWindow(String packageName, int userId) {
+        onBeforeMainLaunchApk(packageName, userId);
+
+        Intent launchIntentForPackage = getBPackageManager().getLaunchIntentForPackage(packageName, userId);
+        if (launchIntentForPackage == null) {
+            return false;
+        }
+        launchIntentForPackage.addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+                        | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT
+        );
+        startActivity(launchIntentForPackage, userId);
+        return true;
+    }
+
     public boolean isInstalled(String packageName, int userId) {
         return getBPackageManager().isInstalled(packageName, userId);
     }
