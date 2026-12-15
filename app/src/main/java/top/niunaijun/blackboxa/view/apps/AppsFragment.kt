@@ -50,6 +50,11 @@ class AppsFragment : Fragment() {
 
     private lateinit var mAdapter: RVAdapter<AppInfo>
 
+    // Instance AppsAdapter sesungguhnya (factory di dalam mAdapter), dipakai untuk
+    // menyimpan status mode "Buka Bersama" khusus ruang ini. mAdapter sendiri bertipe
+    // RVAdapter<AppInfo> (pembungkus dari library), jadi tidak punya properti ini.
+    private lateinit var appsAdapter: AppsAdapter
+
     private val viewBinding: FragmentAppsBinding by inflate()
 
     private var popupMenu: PopupMenu? = null
@@ -89,8 +94,9 @@ class AppsFragment : Fragment() {
         try {
             viewBinding.stateView.showEmpty()
 
+            appsAdapter = AppsAdapter()
             mAdapter =
-                RVAdapter<AppInfo>(requireContext(), AppsAdapter()).bind(viewBinding.recyclerView)
+                RVAdapter<AppInfo>(requireContext(), appsAdapter).bind(viewBinding.recyclerView)
 
             viewBinding.recyclerView.adapter = mAdapter
             
@@ -163,7 +169,7 @@ class AppsFragment : Fragment() {
 
             mAdapter.setItemClickListener { _, data, position ->
                 try {
-                    if (mAdapter.selectionMode) {
+                    if (appsAdapter.selectionMode) {
                         toggleSelection(data.packageName, position)
                     } else {
                         showLoading()
@@ -354,9 +360,9 @@ class AppsFragment : Fragment() {
     /** Masuk ke mode pilih untuk fitur "Buka Bersama", dengan [firstPackage] langsung dicentang. */
     private fun enterSelectionMode(firstPackage: String) {
         try {
-            mAdapter.selectionMode = true
-            mAdapter.selectedPackages.clear()
-            mAdapter.selectedPackages.add(firstPackage)
+            appsAdapter.selectionMode = true
+            appsAdapter.selectedPackages.clear()
+            appsAdapter.selectedPackages.add(firstPackage)
             mAdapter.notifyDataSetChanged()
             updateMultiLaunchBar()
             MaterialDialog(requireContext()).show {
@@ -371,8 +377,8 @@ class AppsFragment : Fragment() {
 
     private fun exitSelectionMode() {
         try {
-            mAdapter.selectionMode = false
-            mAdapter.selectedPackages.clear()
+            appsAdapter.selectionMode = false
+            appsAdapter.selectedPackages.clear()
             if (this::mAdapter.isInitialized) mAdapter.notifyDataSetChanged()
             viewBinding.multiLaunchBar.visibility = View.GONE
         } catch (e: Exception) {
@@ -382,10 +388,10 @@ class AppsFragment : Fragment() {
 
     private fun toggleSelection(packageName: String, position: Int) {
         try {
-            if (mAdapter.selectedPackages.contains(packageName)) {
-                mAdapter.selectedPackages.remove(packageName)
+            if (appsAdapter.selectedPackages.contains(packageName)) {
+                appsAdapter.selectedPackages.remove(packageName)
             } else {
-                mAdapter.selectedPackages.add(packageName)
+                appsAdapter.selectedPackages.add(packageName)
             }
             mAdapter.notifyItemChanged(position)
             updateMultiLaunchBar()
@@ -396,7 +402,7 @@ class AppsFragment : Fragment() {
 
     private fun updateMultiLaunchBar() {
         try {
-            val count = mAdapter.selectedPackages.size
+            val count = appsAdapter.selectedPackages.size
             viewBinding.multiLaunchBar.visibility = if (count > 0) View.VISIBLE else View.GONE
             viewBinding.multiLaunchCount.text = getString(R.string.multi_launch_count, count)
         } catch (e: Exception) {
@@ -406,7 +412,7 @@ class AppsFragment : Fragment() {
 
     private fun launchSelectedTogether() {
         try {
-            val selected = mAdapter.selectedPackages.toList()
+            val selected = appsAdapter.selectedPackages.toList()
             if (selected.isEmpty()) {
                 toast(R.string.multi_launch_empty)
                 return
