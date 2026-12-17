@@ -4,7 +4,9 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.Menu
+import android.view.MenuItem
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.ViewModelProvider
@@ -129,10 +131,25 @@ class FakeManagerActivity : BaseActivity() {
                     val longitude = data.getDoubleExtra("longitude", 0.0)
                     val pkg = data.getStringExtra("pkg")
 
-                    viewModel.setPattern(currentUserID(), pkg.toString(), BLocationManager.OWN_MODE)
-                    viewModel.setLocation(currentUserID(), pkg.toString(), BLocation(latitude, longitude))
+                    if (pkg == PKG_ALL_APPS) {
+                        for (app in appList) {
+                            viewModel.setPattern(currentUserID(), app.packageName, BLocationManager.OWN_MODE)
+                            viewModel.setLocation(currentUserID(), app.packageName, BLocation(latitude, longitude))
+                        }
+                        toast(
+                            getString(
+                                R.string.location_apply_all_done,
+                                appList.size,
+                                latitude.toString(),
+                                longitude.toString()
+                            )
+                        )
+                    } else {
+                        viewModel.setPattern(currentUserID(), pkg.toString(), BLocationManager.OWN_MODE)
+                        viewModel.setLocation(currentUserID(), pkg.toString(), BLocation(latitude, longitude))
 
-                    toast(getString(R.string.set_location,latitude.toString(), longitude.toString()))
+                        toast(getString(R.string.set_location,latitude.toString(), longitude.toString()))
+                    }
 
                     loadAppList()
                 }
@@ -174,8 +191,42 @@ class FakeManagerActivity : BaseActivity() {
         return true
     }
 
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.location_apply_all) {
+            confirmApplyLocationToAll()
+            return true
+        }
+        return super.onOptionsItemSelected(item)
+    }
+
+    /** "Samakan Lokasi untuk Semua Aplikasi": konfirmasi dulu, lalu buka peta sekali saja. */
+    private fun confirmApplyLocationToAll() {
+        try {
+            if (appList.isEmpty()) {
+                toast(R.string.location_apply_all_empty)
+                return
+            }
+            MaterialDialog(this).show {
+                title(R.string.location_apply_all_menu)
+                message(text = getString(R.string.location_apply_all_confirm, appList.size))
+                positiveButton(R.string.done) {
+                    val intent = Intent(this@FakeManagerActivity, FollowMyLocationOverlay::class.java)
+                    intent.putExtra("pkg", PKG_ALL_APPS)
+                    locationResult.launch(intent)
+                }
+                negativeButton(R.string.cancel)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error confirming location for all apps: ${e.message}")
+        }
+    }
+
 
     companion object {
+        // Penanda khusus: dipakai saat lokasi yang dipilih di peta akan diterapkan ke
+        // SEMUA aplikasi di ruang ini, bukan hanya satu aplikasi.
+        private const val PKG_ALL_APPS = "__ALL_APPS__"
+
         fun start(context: Context) {
             val intent = Intent(context, FakeManagerActivity::class.java)
             context.startActivity(intent)

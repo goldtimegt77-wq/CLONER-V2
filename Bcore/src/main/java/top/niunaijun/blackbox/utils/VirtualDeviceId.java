@@ -10,6 +10,7 @@ import java.io.RandomAccessFile;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.List;
 import java.util.Properties;
 import java.util.UUID;
 
@@ -151,6 +152,32 @@ public final class VirtualDeviceId {
         putOrRemove(p, "model", model);
         putOrRemove(p, "brand", model == null || model.trim().isEmpty() ? null : brand);
         writeCfg(userId, pkg, p);
+    }
+
+    /**
+     * Menyamakan IMEI/MEID/IMSI/nomor seri/Android ID untuk SEMUA aplikasi di satu ruang,
+     * seolah-olah satu ruang itu benar-benar satu HP (satu set ID untuk semua aplikasi di
+     * dalamnya), bukan beda-beda tiap aplikasi seperti bawaan aplikasi ini. Model dan merek
+     * HP, serta status aktif/mati pemalsuan ID tiap aplikasi, tidak ikut diubah di sini.
+     */
+    public static void applyRoomIdentity(int userId, List<String> packages) {
+        String seed = UUID.randomUUID().toString().replace("-", "");
+        String imei1 = deriveImei(seed, 0);
+        String imei2 = deriveImei(seed, 1);
+        String meid = hex(seed, "meid", 14);
+        String imsi = digits(seed, "imsi", 15);
+        String serial = hex(seed, "serial", 16);
+        String androidId = hex(seed, "android_id", 16);
+        for (String pkg : packages) {
+            Properties p = readCfg(userId, pkg);
+            p.setProperty("imei1", imei1);
+            p.setProperty("imei2", imei2);
+            p.setProperty("meid", meid);
+            p.setProperty("imsi", imsi);
+            p.setProperty("serial", serial);
+            p.setProperty("android_id", androidId);
+            writeCfg(userId, pkg, p);
+        }
     }
 
     /** Buang ID lama dan IMEI buatan sendiri; ID baru dibuat otomatis saat dibaca berikutnya. */

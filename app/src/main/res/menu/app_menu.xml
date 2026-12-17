@@ -10,4 +10,5 @@
     <item android:id="@+id/app_shortcut" android:title="@string/app_shortcut"/>
     <item android:id="@+id/app_device_info" android:title="@string/device_info_menu"/>
     <item android:id="@+id/app_multi_select" android:title="@string/app_multi_select"/>
+    <item android:id="@+id/app_device_info_all" android:title="@string/device_info_all_menu"/>
 </menu>

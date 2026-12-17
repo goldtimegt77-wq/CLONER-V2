@@ -436,6 +436,37 @@ class AppsFragment : Fragment() {
         }
     }
 
+    /** "Samakan Info Perangkat untuk Semua Aplikasi": konfirmasi dulu, lalu terapkan ke seluruh ruang. */
+    private fun confirmApplyDeviceInfoToAll() {
+        try {
+            val packages = allApps.map { it.packageName }
+            if (packages.isEmpty()) {
+                toast(R.string.device_info_all_empty)
+                return
+            }
+            MaterialDialog(requireContext()).show {
+                title(R.string.device_info_all_menu)
+                message(text = getString(R.string.device_info_all_confirm, packages.size))
+                positiveButton(R.string.done) { applyDeviceInfoToAll(packages) }
+                negativeButton(R.string.cancel)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error confirming device info for all apps: ${e.message}")
+        }
+    }
+
+    private fun applyDeviceInfoToAll(packages: List<String>) {
+        try {
+            for (pkg in packages) {
+                BlackBoxCore.get().stopPackage(pkg, userID)
+            }
+            VirtualDeviceId.applyRoomIdentity(userID, packages)
+            toast(getString(R.string.device_info_all_done, packages.size))
+        } catch (e: Exception) {
+            Log.e(TAG, "Error applying device info to all apps: ${e.message}")
+        }
+    }
+
     private fun setOnLongClick() {
         try {
             mAdapter.setItemLongClickListener { view, data, position ->
@@ -479,6 +510,10 @@ class AppsFragment : Fragment() {
 
                                     R.id.app_multi_select -> {
                                         enterSelectionMode(data.packageName)
+                                    }
+
+                                    R.id.app_device_info_all -> {
+                                        confirmApplyDeviceInfoToAll()
                                     }
                                 }
                                 return@setOnMenuItemClickListener true

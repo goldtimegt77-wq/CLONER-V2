@@ -135,4 +135,12 @@
     <string name="multi_launch_empty">Pilih dulu aplikasi yang mau dibuka bersama</string>
     <string name="multi_launch_info">Setiap aplikasi dibuka sebagai jendela/tugas terpisah. Di HP yang mendukung layar terbagi atau jendela mengambang, bisa diatur berdampingan lewat tombol Aplikasi Terbaru. Di HP biasa, tetap terbuka satu per satu dan tinggal digeser lewat Aplikasi Terbaru.</string>
     <string name="multi_launch_opening">Membuka %1$d aplikasi&#8230;</string>
+    <string name="device_info_all_menu">Samakan Info Perangkat untuk Semua Aplikasi</string>
+    <string name="device_info_all_confirm">Ini akan membuat satu set IMEI, MEID, IMSI, nomor seri, dan Android ID baru, lalu menerapkannya ke SEMUA %1$d aplikasi di ruang ini (menimpa info perangkat masing-masing yang sekarang). Model dan merek HP yang sudah diatur tidak ikut berubah. Semua aplikasi di ruang ini akan dihentikan. Lanjutkan?</string>
+    <string name="device_info_all_done">Info perangkat disamakan untuk %1$d aplikasi. Buka lagi aplikasinya untuk memakai info baru.</string>
+    <string name="device_info_all_empty">Belum ada aplikasi di ruang ini</string>
+    <string name="location_apply_all_menu">Samakan Lokasi untuk Semua Aplikasi</string>
+    <string name="location_apply_all_confirm">Pilih satu lokasi di peta, lalu lokasi itu akan diterapkan ke SEMUA %1$d aplikasi di ruang ini (menimpa lokasi masing-masing yang sekarang).</string>
+    <string name="location_apply_all_done">Lokasi disamakan untuk %1$d aplikasi: %2$s, %3$s</string>
+    <string name="location_apply_all_empty">Belum ada aplikasi di ruang ini</string>
 </resources>
