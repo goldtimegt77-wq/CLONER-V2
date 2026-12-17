@@ -442,7 +442,7 @@ class AppsFragment : Fragment() {
                 try {
                     if (appsAdapter.selectionMode) {
                         toggleSelection(data.packageName, position)
-                        return@setItemLongClickListener true
+                        return@setItemLongClickListener
                     }
                     popupMenu = PopupMenu(requireContext(),view).also {
                         it.inflate(R.menu.app_menu)
