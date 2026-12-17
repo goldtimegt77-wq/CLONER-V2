@@ -19,6 +19,11 @@
                 android:title="@string/gms_manager"
                 android:summary="@string/jump_gms"/>
 
+        <Preference
+                android:key="ip_finder"
+                android:title="@string/ip_finder_menu"
+                android:summary="@string/ip_finder_menu_summary"/>
+
 
 
         <SwitchPreferenceCompat

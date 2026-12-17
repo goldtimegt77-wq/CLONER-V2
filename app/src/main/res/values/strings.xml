@@ -143,4 +143,20 @@
     <string name="location_apply_all_confirm">Pilih satu lokasi di peta, lalu lokasi itu akan diterapkan ke SEMUA %1$d aplikasi di ruang ini (menimpa lokasi masing-masing yang sekarang).</string>
     <string name="location_apply_all_done">Lokasi disamakan untuk %1$d aplikasi: %2$s, %3$s</string>
     <string name="location_apply_all_empty">Belum ada aplikasi di ruang ini</string>
+    <string name="ip_finder_menu">Cek IP Saat Ini</string>
+    <string name="ip_finder_menu_summary">Lihat IP dan jenis jaringan HP sekarang (sama untuk semua ruang)</string>
+    <string name="ip_finder_title">Info Jaringan</string>
+    <string name="ip_finder_note">HP hanya punya satu koneksi internet, jadi info ini sama untuk semua ruang. Layar ini sekadar menampilkan, tidak mengubah apa pun.</string>
+    <string name="ip_finder_public_label">IP Publik (Internet)</string>
+    <string name="ip_finder_local_label">IP Lokal</string>
+    <string name="ip_finder_network_label">Jenis Jaringan</string>
+    <string name="ip_finder_refresh">Segarkan</string>
+    <string name="ip_finder_loading">Memuat&#8230;</string>
+    <string name="ip_finder_fail">Gagal memuat (periksa koneksi internet)</string>
+    <string name="ip_finder_unknown">Tidak diketahui</string>
+    <string name="ip_finder_no_network">Tidak ada koneksi</string>
+    <string name="ip_finder_wifi">WiFi</string>
+    <string name="ip_finder_cellular">Data Seluler</string>
+    <string name="ip_finder_ethernet">Ethernet</string>
+    <string name="ip_finder_other">Lainnya</string>
 </resources>

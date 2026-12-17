@@ -12,6 +12,7 @@ import top.niunaijun.blackboxa.app.AppManager
 import top.niunaijun.blackboxa.util.AppLock
 import top.niunaijun.blackboxa.util.toast
 import top.niunaijun.blackboxa.view.gms.GmsManagerActivity
+import top.niunaijun.blackboxa.view.netinfo.IpInfoActivity
 
 class SettingFragment : PreferenceFragmentCompat() {
 
@@ -19,6 +20,7 @@ class SettingFragment : PreferenceFragmentCompat() {
         setPreferencesFromResource(R.xml.setting, rootKey)
 
         initGms()
+        initIpFinder()
         initAppLock()
 
         invalidHideState {
@@ -134,6 +136,14 @@ class SettingFragment : PreferenceFragmentCompat() {
                 }
             }
             negativeButton(R.string.cancel)
+        }
+    }
+
+    private fun initIpFinder() {
+        val ipFinderPreference: Preference = (findPreference("ip_finder")!!)
+        ipFinderPreference.setOnPreferenceClickListener {
+            IpInfoActivity.start(requireContext())
+            true
         }
     }
 

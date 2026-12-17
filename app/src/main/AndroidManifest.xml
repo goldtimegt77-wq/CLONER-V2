@@ -32,6 +32,7 @@
             android:exported="false" />
         <activity android:name=".view.setting.SettingActivity" />
         <activity android:name=".view.gms.GmsManagerActivity" />
+        <activity android:name=".view.netinfo.IpInfoActivity" />
         <activity
             android:name=".view.main.WelcomeActivity"
             android:exported="true"
