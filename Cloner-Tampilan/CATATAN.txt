@@ -1,0 +1,5 @@
+Polesan tampilan (hanya XML, tanpa kode Kotlin -> risiko build rendah). Unggah ke repo CLONER-V2.
+- themes.xml: bilah navigasi sistem menyatu dengan latar aplikasi (ikon gelap).
+- item_app.xml + bg_icon_round.xml: ikon aplikasi dipotong sudut membulat 12dp.
+- fragment_apps.xml + bg_multi_bar.xml: bilah "Buka Bersama" bersudut atas membulat.
+Mode gelap sengaja tidak ditambahkan (tema Anda memang mematikan force-dark).
