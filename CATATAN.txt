@@ -1,0 +1,17 @@
+PAKET FINAL CLONER - cara pakai: unggah ISI folder ini ke repo GitHub (file lama tertimpa),
+lalu Actions > Build Cloner APK > Run workflow. Belum dibangun/diuji di sini (SDK tidak ada).
+
+BUG / BERAT YANG DIPERBAIKI
+1. Loop tanpa jeda di BLocationManagerService (100% CPU satu core per listener bila Lokasi
+   Palsu mati, atau setelah listener dilepas) -> kini tidur 1 dtk / berhenti. Ini penyebab
+   utama HP panas dan berat.
+2. Crash handler yang menelan error thread utama (membuat UI beku / sentuhan hantu / force close).
+3. Pemeriksaan berkala 30/60 dtk + System.gc() di thread utama dimatikan.
+4. System.gc()+sleep di thread UI saat scroll daftar aplikasi dihapus.
+5. 100+ Log.d/v/i di jalur panas core dialihkan ke Slog yang mati secara default.
+6. Build rilis non-debuggable (bukan assembleDebug).
+7. Joystick GPS hanya terpasang saat activity tampil.
+Fitur yang ada tidak diubah. Tidak ada fitur baru ditambahkan: tanpa bisa membangun dan menguji
+APK, fitur baru berisiko merusak build.
+
+TIDAK DITANGANI: Shopee gagal daftar/peringatan. Kirim teks peringatan + logcat/crash_logs.

@@ -84,7 +84,7 @@ public class NativeCore {
                             (methodName.contains("getString") || methodName.contains("getInt") || 
                              methodName.contains("getLong") || methodName.contains("getFloat"))) {
                             
-                            Log.d(TAG, "System settings access detected, using system UID to prevent mismatch");
+                            Slog.d(TAG, "System settings access detected, using system UID to prevent mismatch");
                             
                             return Process.SYSTEM_UID; 
                         }
@@ -135,7 +135,7 @@ public class NativeCore {
             for (int i = 0; i < cookies.size(); i++) {
                 longs[i] = cookies.get(i);
             }
-            Log.d(TAG, "Successfully loaded empty DEX with " + cookies.size() + " cookies");
+            Slog.d(TAG, "Successfully loaded empty DEX with " + cookies.size() + " cookies");
             return longs;
         } catch (Exception e) {
             Log.e(TAG, "Failed to load empty DEX", e);

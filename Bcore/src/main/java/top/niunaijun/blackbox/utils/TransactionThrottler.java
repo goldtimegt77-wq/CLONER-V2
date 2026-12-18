@@ -63,7 +63,7 @@ public class TransactionThrottler {
             failureCount.incrementAndGet();
         }
         
-        Log.d(TAG, "Recorded transaction failure, count: " + failureCount.get());
+        Slog.d(TAG, "Recorded transaction failure, count: " + failureCount.get());
     }
     
     
@@ -71,7 +71,7 @@ public class TransactionThrottler {
         failureCount.set(0);
         windowStartTime.set(0);
         lastThrottleTime.set(0);
-        Log.d(TAG, "Reset transaction throttler");
+        Slog.d(TAG, "Reset transaction throttler");
     }
     
     

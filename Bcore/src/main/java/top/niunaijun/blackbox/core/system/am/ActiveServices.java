@@ -11,6 +11,7 @@ import android.os.Binder;
 import android.os.IBinder;
 import android.os.RemoteException;
 import android.util.Log;
+import top.niunaijun.blackbox.utils.Slog;
 
 import java.util.HashMap;
 import java.util.List;
@@ -72,7 +73,7 @@ public class ActiveServices {
                 return 0;
             }
             if (runningServiceRecord.mBindCount.get() > 0) {
-                Log.d(TAG, "There are also connections");
+                Slog.d(TAG, "There are also connections");
                 return 0;
             }
             runningServiceRecord.mStartId.set(0);

@@ -58,25 +58,11 @@ object MemoryManager {
 
     
     fun forceGarbageCollectionIfNeeded(): Boolean {
-        return try {
-            if (isMemoryCritical()) {
-                Log.w(
-                        TAG,
-                        "Memory usage critical (${getMemoryUsagePercentage()}%), forcing garbage collection"
-                )
-                System.gc()
-                Thread.sleep(100) 
-                true
-            } else {
-                false
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error during garbage collection: ${e.message}")
-            false
-        }
+        // Dulu memanggil System.gc() + Thread.sleep(100) di thread UI: membuat scroll patah-patah.
+        // ART sudah mengatur GC sendiri, jadi cukup dilaporkan saja.
+        return isMemoryCritical()
     }
 
-    
     fun optimizeMemoryForRecyclerView() {
         try {
             val memoryUsage = getMemoryUsagePercentage()
@@ -85,15 +71,6 @@ object MemoryManager {
                 Log.d(TAG, "Memory usage high (${memoryUsage}%), optimizing for RecyclerView")
 
                 
-                System.gc()
-
-                
-                try {
-                    val runtime = Runtime.getRuntime()
-                    runtime.gc()
-                } catch (e: Exception) {
-                    Log.w(TAG, "Could not force runtime GC: ${e.message}")
-                }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error optimizing memory: ${e.message}")

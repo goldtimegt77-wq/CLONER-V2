@@ -44,7 +44,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -176,7 +175,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
     @Override
     public String getPassword(Account account, int userId) throws RemoteException {
         if (Log.isLoggable(TAG, Log.VERBOSE)) {
-            Log.v(TAG, "getPassword: " + account
+            Slog.v(TAG, "getPassword: " + account
                     + ", caller's uid " + Binder.getCallingUid()
                     + ", pid " + Binder.getCallingPid());
         }
@@ -190,7 +189,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
         if (Log.isLoggable(TAG, Log.VERBOSE)) {
             String msg = String.format("getUserData( account: %s, key: %s, callerUid: %s, pid: %s",
                     account, key, Binder.getCallingUid(), Binder.getCallingPid());
-            Log.v(TAG, msg);
+            Slog.v(TAG, msg);
         }
         Objects.requireNonNull(account, "account cannot be null");
         Objects.requireNonNull(key, "key cannot be null");
@@ -200,12 +199,16 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
 
     @Override
     public AuthenticatorDescription[] getAuthenticatorTypes(int userId) throws RemoteException {
-        // Seperti AccountManagerService asli: kembalikan SEMUA authenticator yang terdaftar.
-        // Sebelumnya hanya yang sudah punya akun, sehingga tipe "com.google" tidak pernah
-        // muncul sebelum ada akun Google dan alur "tambah akun / masuk" tidak menemukannya.
+        
+        BUserAccounts userAccounts = getUserAccounts(userId);
         List<AuthenticatorDescription> authenticatorDescriptions = new ArrayList<>();
-        for (AuthenticatorInfo authenticatorInfo : mAuthenticatorCache.authenticators.values()) {
-            authenticatorDescriptions.add(authenticatorInfo.desc);
+        synchronized (userAccounts.lock) {
+            for (BAccount account : userAccounts.accounts) {
+                AuthenticatorInfo authenticatorInfo = mAuthenticatorCache.authenticators.get(account.account.type);
+                if (authenticatorInfo != null) {
+                    authenticatorDescriptions.add(authenticatorInfo.desc);
+                }
+            }
         }
         return authenticatorDescriptions.toArray(new AuthenticatorDescription[]{});
     }
@@ -350,7 +353,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
     public boolean removeAccountExplicitly(Account account, int userId) throws RemoteException {
         final int callingUid = Binder.getCallingUid();
         if (Log.isLoggable(TAG, Log.VERBOSE)) {
-            Log.v(TAG, "removeAccountExplicitly: " + account
+            Slog.v(TAG, "removeAccountExplicitly: " + account
                     + ", caller's uid " + callingUid
                     + ", pid " + Binder.getCallingPid());
         }
@@ -567,7 +570,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
                     callerPkg);
             if (token != null) {
                 if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                    Log.v(TAG, "getAuthToken: cache hit ofr custom token authenticator.");
+                    Slog.v(TAG, "getAuthToken: cache hit ofr custom token authenticator.");
                 }
                 Bundle result = new Bundle();
                 result.putString(AccountManager.KEY_AUTHTOKEN, token);
@@ -683,9 +686,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
 
     @Override
     public void addAccountAsUser(IAccountManagerResponse response, String accountType, String authTokenType, String[] requiredFeatures, boolean expectActivityLaunch, Bundle options, int userId) throws RemoteException {
-        // Dulu kosong: permintaan tambah akun lewat jalur ini tidak pernah dijawab, sehingga
-        // layar login macet dan tombol tidak berefek. Sama dengan addAccount().
-        addAccount(response, accountType, authTokenType, requiredFeatures, expectActivityLaunch, options, userId);
+        
     }
 
     @Override
@@ -735,24 +736,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
 
     @Override
     public void confirmCredentialsAsUser(IAccountManagerResponse response, Account account, Bundle options, boolean expectActivityLaunch, int userId) throws RemoteException {
-        // Dulu kosong: permintaan konfirmasi kredensial tidak pernah dijawab (layar macet).
-        if (response == null) throw new IllegalArgumentException("response is null");
-        if (account == null) throw new IllegalArgumentException("account is null");
-        BUserAccounts accounts = getUserAccounts(userId);
-        new Session(accounts, response, account.type, expectActivityLaunch,
-                true , account.name,
-                true , true ) {
-            @Override
-            public void run() throws RemoteException {
-                mAuthenticator.confirmCredentials(this, account, options);
-            }
-
-            @Override
-            protected String toDebugString(long now) {
-                return super.toDebugString(now) + ", confirmCredentials"
-                        + ", " + account.toString();
-            }
-        }.bind();
+        
     }
 
     @Override
@@ -1234,7 +1218,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
                 IAccountManagerResponse response = getResponseAndClose();
                 if (response != null) {
                     if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                        Log.v(TAG, getClass().getSimpleName() + " calling onResult() on response "
+                        Slog.v(TAG, getClass().getSimpleName() + " calling onResult() on response "
                                 + response);
                     }
                     try {
@@ -1297,7 +1281,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
                 
                 
                 if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                    Log.v(TAG, "checkAccount: aborting session since we are no longer"
+                    Slog.v(TAG, "checkAccount: aborting session since we are no longer"
                             + " connected to the authenticator, " + toDebugString());
                 }
                 return;
@@ -1332,7 +1316,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
                         accounts[i] = mAccountsWithFeatures.get(i);
                     }
                     if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                        Log.v(TAG, getClass().getSimpleName() + " calling onResult() on response "
+                        Slog.v(TAG, getClass().getSimpleName() + " calling onResult() on response "
                                 + response);
                     }
                     Bundle result = new Bundle();
@@ -1341,7 +1325,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
                 } catch (RemoteException e) {
                     
                     if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                        Log.v(TAG, "failure while notifying response", e);
+                        Slog.v(TAG, "failure while notifying response", e);
                     }
                 }
             }
@@ -1365,7 +1349,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
     }
 
     private static final class AuthenticatorCache {
-        final Map<String, AuthenticatorInfo> authenticators = new ConcurrentHashMap<>();
+        final Map<String, AuthenticatorInfo> authenticators = new HashMap<>();
     }
 
     private static AuthenticatorDescription parseAuthenticatorDescription(Resources resources, String packageName,
@@ -1390,30 +1374,14 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
     }
 
     public void loadAuthenticatorCache(String packageName) {
+        mAuthenticatorCache.authenticators.clear();
         Intent intent = new Intent(AccountManager.ACTION_AUTHENTICATOR_INTENT);
         if (packageName != null) {
             intent.setPackage(packageName);
         }
-        Map<String, AuthenticatorInfo> found = new HashMap<>();
         generateServicesMap(
                 mPms.queryIntentServices(intent, PackageManager.GET_META_DATA, BUserHandle.USER_ALL),
-                found, new RegisteredServicesParser());
-
-        if (packageName == null) {
-            mAuthenticatorCache.authenticators.clear();
-        } else {
-            // Dulu: cache dikosongkan seluruhnya setiap ada paket baru dipasang, sehingga
-            // authenticator Google (GMS) hilang begitu aplikasi lain digandakan.
-            Iterator<Map.Entry<String, AuthenticatorInfo>> it =
-                    mAuthenticatorCache.authenticators.entrySet().iterator();
-            while (it.hasNext()) {
-                AuthenticatorInfo info = it.next().getValue();
-                if (info.desc != null && packageName.equals(info.desc.packageName)) {
-                    it.remove();
-                }
-            }
-        }
-        mAuthenticatorCache.authenticators.putAll(found);
+                mAuthenticatorCache.authenticators, new RegisteredServicesParser());
     }
 
     private void generateServicesMap(List<ResolveInfo> services, Map<String, AuthenticatorInfo> map,
@@ -1575,10 +1543,10 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
 
         void bind() {
             if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                Log.v(TAG, "initiating bind to authenticator type " + mAccountType);
+                Slog.v(TAG, "initiating bind to authenticator type " + mAccountType);
             }
             if (!bindToAuthenticator(mAccountType)) {
-                Log.d(TAG, "bind attempt failed for " + toDebugString());
+                Slog.d(TAG, "bind attempt failed for " + toDebugString());
                 onError(AccountManager.ERROR_CODE_REMOTE_EXCEPTION, "bind failure");
             }
         }
@@ -1615,7 +1583,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
                             "disconnected");
                 } catch (RemoteException e) {
                     if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                        Log.v(TAG, "Session.onServiceDisconnected: "
+                        Slog.v(TAG, "Session.onServiceDisconnected: "
                                 + "caught RemoteException while responding", e);
                     }
                 }
@@ -1632,7 +1600,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
                             "timeout");
                 } catch (RemoteException e) {
                     if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                        Log.v(TAG, "Session.onTimedOut: caught RemoteException while responding",
+                        Slog.v(TAG, "Session.onTimedOut: caught RemoteException while responding",
                                 e);
                     }
                 }
@@ -1702,7 +1670,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
                 try {
                     if (result == null) {
                         if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                            Log.v(TAG, getClass().getSimpleName()
+                            Slog.v(TAG, getClass().getSimpleName()
                                     + " calling onError() on response " + response);
                         }
                         response.onError(AccountManager.ERROR_CODE_INVALID_RESPONSE,
@@ -1712,7 +1680,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
                             result.remove(AccountManager.KEY_AUTHTOKEN);
                         }
                         if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                            Log.v(TAG, getClass().getSimpleName()
+                            Slog.v(TAG, getClass().getSimpleName()
                                     + " calling onResult() on response " + response);
                         }
                         if ((result.getInt(AccountManager.KEY_ERROR_CODE, -1) > 0) &&
@@ -1727,7 +1695,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
                 } catch (RemoteException e) {
                     
                     if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                        Log.v(TAG, "failure while notifying response", e);
+                        Slog.v(TAG, "failure while notifying response", e);
                     }
                 }
             }
@@ -1744,19 +1712,19 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
             IAccountManagerResponse response = getResponseAndClose();
             if (response != null) {
                 if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                    Log.v(TAG, getClass().getSimpleName()
+                    Slog.v(TAG, getClass().getSimpleName()
                             + " calling onError() on response " + response);
                 }
                 try {
                     response.onError(errorCode, errorMessage);
                 } catch (RemoteException e) {
                     if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                        Log.v(TAG, "Session.onError: caught RemoteException while responding", e);
+                        Slog.v(TAG, "Session.onError: caught RemoteException while responding", e);
                     }
                 }
             } else {
                 if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                    Log.v(TAG, "Session.onError: already closed");
+                    Slog.v(TAG, "Session.onError: already closed");
                 }
             }
         }
@@ -1766,7 +1734,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
             AuthenticatorInfo authenticatorInfo = mAuthenticatorCache.authenticators.get(authenticatorType);
             if (authenticatorInfo == null) {
                 if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                    Log.v(TAG, "there is no authenticator for " + authenticatorType
+                    Slog.v(TAG, "there is no authenticator for " + authenticatorType
                             + ", bailing out");
                 }
                 return false;
@@ -1787,7 +1755,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
             intent.putExtra("_B_|_UserId", mAccounts.userId);
 
             if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                Log.v(TAG, "performing bindService to " + componentName);
+                Slog.v(TAG, "performing bindService to " + componentName);
             }
             int flags = Context.BIND_AUTO_CREATE;
 
@@ -1795,7 +1763,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
 
             if (!mContext.bindService(intent, this, flags)) {
                 if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                    Log.v(TAG, "bindService to " + componentName + " failed");
+                    Slog.v(TAG, "bindService to " + componentName + " failed");
                 }
                 return false;
             }
@@ -1809,7 +1777,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
             Log.e(TAG, "the result is unexpectedly null", new Exception());
         }
         if (Log.isLoggable(TAG, Log.VERBOSE)) {
-            Log.v(TAG, getClass().getSimpleName() + " calling onResult() on response "
+            Slog.v(TAG, getClass().getSimpleName() + " calling onResult() on response "
                     + response);
         }
         try {
@@ -1818,7 +1786,7 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
             
             
             if (Log.isLoggable(TAG, Log.VERBOSE)) {
-                Log.v(TAG, "failure while notifying response", e);
+                Slog.v(TAG, "failure while notifying response", e);
             }
         }
     }

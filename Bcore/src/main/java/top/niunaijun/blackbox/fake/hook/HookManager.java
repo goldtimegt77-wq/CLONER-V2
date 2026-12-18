@@ -11,7 +11,6 @@ import top.niunaijun.blackbox.fake.delegate.AppInstrumentation;
 import top.niunaijun.blackbox.fake.service.HCallbackProxy;
 import top.niunaijun.blackbox.fake.service.IAccessibilityManagerProxy;
 import top.niunaijun.blackbox.fake.service.IAccountManagerProxy;
-import top.niunaijun.blackbox.fake.service.IClipboardManagerProxy;
 import top.niunaijun.blackbox.fake.service.IActivityClientProxy;
 import top.niunaijun.blackbox.fake.service.IActivityManagerProxy;
 import top.niunaijun.blackbox.fake.service.IActivityTaskManagerProxy;
@@ -56,6 +55,8 @@ import top.niunaijun.blackbox.fake.service.FileSystemProxy;
 import top.niunaijun.blackbox.fake.service.GmsProxy;
 import top.niunaijun.blackbox.fake.service.LevelDbProxy;
 import top.niunaijun.blackbox.fake.service.DeviceIdProxy;
+import top.niunaijun.blackbox.fake.service.GoogleAccountManagerProxy;
+import top.niunaijun.blackbox.fake.service.AuthenticationProxy;
 import top.niunaijun.blackbox.fake.service.AndroidIdProxy;
 import top.niunaijun.blackbox.fake.service.AudioPermissionProxy;
 import top.niunaijun.blackbox.fake.service.NetworkPermissionCompat;
@@ -138,6 +139,8 @@ public class HookManager {
             addInjector(new GmsProxy());
             addInjector(new LevelDbProxy());
             addInjector(new DeviceIdProxy());
+            addInjector(new GoogleAccountManagerProxy());
+            addInjector(new AuthenticationProxy());
             addInjector(new AndroidIdProxy());
             addInjector(new AudioPermissionProxy());
             addInjector(new ILocationManagerProxy());
@@ -148,7 +151,6 @@ public class HookManager {
             addInjector(new ITelephonyRegistryProxy());
             addInjector(new IDevicePolicyManagerProxy());
             addInjector(new IAccountManagerProxy());
-            addInjector(new IClipboardManagerProxy());
             addInjector(new NetworkPermissionCompat());
             addInjector(new IConnectivityManagerProxy());
             addInjector(new IDnsResolverProxy());
@@ -225,7 +227,7 @@ public class HookManager {
     public void checkEnv(Class<?> clazz) {
         IInjectHook iInjectHook = mInjectors.get(clazz);
         if (iInjectHook != null && iInjectHook.isBadEnv()) {
-            Log.d(TAG, "checkEnv: " + clazz.getSimpleName() + " is bad env");
+            Slog.d(TAG, "checkEnv: " + clazz.getSimpleName() + " is bad env");
             iInjectHook.injectHook();
         }
     }
@@ -234,7 +236,7 @@ public class HookManager {
         for (Class<?> aClass : mInjectors.keySet()) {
             IInjectHook iInjectHook = mInjectors.get(aClass);
             if (iInjectHook != null && iInjectHook.isBadEnv()) {
-                Log.d(TAG, "checkEnv: " + aClass.getSimpleName() + " is bad env");
+                Slog.d(TAG, "checkEnv: " + aClass.getSimpleName() + " is bad env");
                 iInjectHook.injectHook();
             }
         }

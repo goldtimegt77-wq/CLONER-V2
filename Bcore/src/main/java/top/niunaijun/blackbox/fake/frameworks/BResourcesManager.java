@@ -5,6 +5,7 @@ import android.content.res.AssetManager;
 import android.content.res.Resources;
 import android.os.Build;
 import android.util.Log;
+import top.niunaijun.blackbox.utils.Slog;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -25,7 +26,7 @@ public class BResourcesManager implements IInjectHook {
     public void injectHook() {
         
         
-        Log.d(TAG, "BResourcesManager hook initialized");
+        Slog.d(TAG, "BResourcesManager hook initialized");
     }
 
     @Override

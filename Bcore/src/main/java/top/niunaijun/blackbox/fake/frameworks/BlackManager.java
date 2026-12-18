@@ -3,6 +3,7 @@ package top.niunaijun.blackbox.fake.frameworks;
 import android.os.IBinder;
 import android.os.IInterface;
 import android.util.Log;
+import top.niunaijun.blackbox.utils.Slog;
 
 import java.lang.reflect.ParameterizedType;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -34,7 +35,7 @@ public abstract class BlackManager<Service extends IInterface> {
         if (mServiceCreationFailed.get()) {
             long currentTime = System.currentTimeMillis();
             if (currentTime - mLastRetryTime < RETRY_TIMEOUT_MS) {
-                Log.d(TAG, "Skipping service creation for " + getServiceName() + " due to recent failure");
+                Slog.d(TAG, "Skipping service creation for " + getServiceName() + " due to recent failure");
                 return null;
             }
             
@@ -48,7 +49,7 @@ public abstract class BlackManager<Service extends IInterface> {
         
         long currentTime = System.currentTimeMillis();
         if (currentTime - mLastServiceCreationTime < MIN_SERVICE_CREATION_INTERVAL_MS) {
-            Log.d(TAG, "Rate limiting service creation for " + getServiceName());
+            Slog.d(TAG, "Rate limiting service creation for " + getServiceName());
             return mService; 
         }
 
@@ -68,7 +69,7 @@ public abstract class BlackManager<Service extends IInterface> {
             }
             
             String stubClassName = getTClass().getName() + "$Stub";
-            Log.d(TAG, "Creating service for: " + stubClassName);
+            Slog.d(TAG, "Creating service for: " + stubClassName);
             
             mService = Reflector.on(stubClassName).method("asInterface", IBinder.class)
                     .call(binder);
@@ -110,7 +111,7 @@ public abstract class BlackManager<Service extends IInterface> {
                     
                 }
                 
-                Log.d(TAG, "Successfully created service: " + getServiceName());
+                Slog.d(TAG, "Successfully created service: " + getServiceName());
                 mServiceCreationFailed.set(false); 
                 mLastServiceCreationTime = currentTime; 
             } else {
@@ -134,7 +135,7 @@ public abstract class BlackManager<Service extends IInterface> {
     
     public void clearServiceCache() {
         mService = null;
-        Log.d(TAG, "Cleared service cache for " + getServiceName());
+        Slog.d(TAG, "Cleared service cache for " + getServiceName());
     }
     
     

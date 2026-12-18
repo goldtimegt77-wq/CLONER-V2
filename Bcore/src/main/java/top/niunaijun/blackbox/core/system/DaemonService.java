@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
+import top.niunaijun.blackbox.utils.Slog;
 
 import androidx.core.app.NotificationCompat;
 
@@ -31,7 +32,7 @@ public class DaemonService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        Log.d(TAG, "DaemonService onCreate");
+        Slog.d(TAG, "DaemonService onCreate");
         
         
         if (BuildCompat.isOreo()) {
@@ -41,7 +42,7 @@ public class DaemonService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.d(TAG, "DaemonService onStartCommand");
+        Slog.d(TAG, "DaemonService onStartCommand");
         
         try {
             
@@ -56,7 +57,7 @@ public class DaemonService extends Service {
                 }
             }
             
-            Log.d(TAG, "DaemonService started successfully");
+            Slog.d(TAG, "DaemonService started successfully");
             return START_STICKY;
             
         } catch (Exception e) {
@@ -68,7 +69,7 @@ public class DaemonService extends Service {
 
     @Override
     public void onDestroy() {
-        Log.d(TAG, "DaemonService onDestroy");
+        Slog.d(TAG, "DaemonService onDestroy");
         super.onDestroy();
     }
 
@@ -89,7 +90,7 @@ public class DaemonService extends Service {
                 NotificationManager notificationManager = getSystemService(NotificationManager.class);
                 if (notificationManager != null) {
                     notificationManager.createNotificationChannel(channel);
-                    Log.d(TAG, "Notification channel created successfully");
+                    Slog.d(TAG, "Notification channel created successfully");
                 }
             }
         } catch (Exception e) {
@@ -103,7 +104,7 @@ public class DaemonService extends Service {
             Notification notification = createNotification();
             if (notification != null) {
                 startForeground(NOTIFY_ID, notification);
-                Log.d(TAG, "Foreground service started successfully");
+                Slog.d(TAG, "Foreground service started successfully");
                 return true;
             } else {
                 Log.e(TAG, "Failed to create notification");
@@ -137,20 +138,20 @@ public class DaemonService extends Service {
     public static class DaemonInnerService extends Service {
         @Override
         public void onCreate() {
-            Log.i(TAG, "DaemonInnerService -> onCreate");
+            Slog.i(TAG, "DaemonInnerService -> onCreate");
             super.onCreate();
         }
 
         @Override
         public int onStartCommand(Intent intent, int flags, int startId) {
-            Log.i(TAG, "DaemonInnerService -> onStartCommand");
+            Slog.i(TAG, "DaemonInnerService -> onStartCommand");
             
             try {
                 
                 NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
                 if (nm != null) {
                     nm.cancel(NOTIFY_ID);
-                    Log.d(TAG, "Notification cancelled successfully");
+                    Slog.d(TAG, "Notification cancelled successfully");
                 }
                 
                 
@@ -171,7 +172,7 @@ public class DaemonService extends Service {
 
         @Override
         public void onDestroy() {
-            Log.i(TAG, "DaemonInnerService -> onDestroy");
+            Slog.i(TAG, "DaemonInnerService -> onDestroy");
             super.onDestroy();
         }
     }

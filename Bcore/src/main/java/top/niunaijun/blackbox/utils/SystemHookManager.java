@@ -19,7 +19,7 @@ public class SystemHookManager {
     
     public static void installAllHooks() {
         try {
-            Log.d(TAG, "Installing system hooks...");
+            Slog.d(TAG, "Installing system hooks...");
             
             
             hookClientTransactionListenerController();
@@ -30,7 +30,7 @@ public class SystemHookManager {
             
             hookActivityThread();
             
-            Log.d(TAG, "System hooks installed successfully");
+            Slog.d(TAG, "System hooks installed successfully");
         } catch (Exception e) {
             Log.e(TAG, "Failed to install system hooks: " + e.getMessage(), e);
         }
@@ -42,7 +42,7 @@ public class SystemHookManager {
             
             Class<?> controllerClass = Class.forName("android.app.servertransaction.ClientTransactionListenerController");
             if (controllerClass != null) {
-                Log.d(TAG, "Found ClientTransactionListenerController class");
+                Slog.d(TAG, "Found ClientTransactionListenerController class");
                 
                 
                 Object proxy = Proxy.newProxyInstance(
@@ -86,7 +86,7 @@ public class SystemHookManager {
             
             Class<?> controllerClass = Class.forName("android.app.ConfigurationController");
             if (controllerClass != null) {
-                Log.d(TAG, "Found ConfigurationController class");
+                Slog.d(TAG, "Found ConfigurationController class");
                 
                 
                 Object proxy = Proxy.newProxyInstance(
@@ -130,12 +130,12 @@ public class SystemHookManager {
             
             Class<?> activityThreadClass = Class.forName("android.app.ActivityThread");
             if (activityThreadClass != null) {
-                Log.d(TAG, "Found ActivityThread class");
+                Slog.d(TAG, "Found ActivityThread class");
                 
                 
                 Object activityThread = BlackBoxCore.mainThread();
                 if (activityThread != null) {
-                    Log.d(TAG, "Found ActivityThread instance");
+                    Slog.d(TAG, "Found ActivityThread instance");
                     
                     
                     try {
@@ -158,7 +158,7 @@ public class SystemHookManager {
                         );
                         
                         if (handleLaunchActivity != null) {
-                            Log.d(TAG, "Found handleLaunchActivity method");
+                            Slog.d(TAG, "Found handleLaunchActivity method");
                             
                             
                             handleLaunchActivity.setAccessible(true);
@@ -191,7 +191,7 @@ public class SystemHookManager {
                         Object currentInstance = field.get(activityThread);
                         if (currentInstance != null) {
                             field.set(activityThread, proxy);
-                            Log.d(TAG, "Successfully replaced " + controllerName + " instance");
+                            Slog.d(TAG, "Successfully replaced " + controllerName + " instance");
                             return;
                         }
                     }
@@ -206,7 +206,7 @@ public class SystemHookManager {
                         constructors[0].setAccessible(true);
                         Object newInstance = constructors[0].newInstance();
                         if (newInstance != null) {
-                            Log.d(TAG, "Created new " + controllerName + " instance");
+                            Slog.d(TAG, "Created new " + controllerName + " instance");
                         }
                     }
                 } catch (Exception e) {

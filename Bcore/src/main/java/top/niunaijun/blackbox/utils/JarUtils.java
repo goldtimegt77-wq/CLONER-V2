@@ -53,7 +53,7 @@ public class JarUtils {
                 
                 
                 if (totalBytes % 102400 == 0 && System.currentTimeMillis() - lastLogTime > 1000) {
-                    Log.d(TAG, "Copying " + fileName + ": " + (totalBytes / 1024) + "KB");
+                    Slog.d(TAG, "Copying " + fileName + ": " + (totalBytes / 1024) + "KB");
                     lastLogTime = System.currentTimeMillis();
                 }
             }
@@ -67,7 +67,7 @@ public class JarUtils {
                 throw new IOException("Failed to move temporary file to target: " + target);
             }
             
-            Log.d(TAG, "Successfully copied " + fileName + " (" + totalBytes + " bytes)");
+            Slog.d(TAG, "Successfully copied " + fileName + " (" + totalBytes + " bytes)");
             
         } catch (IOException e) {
             

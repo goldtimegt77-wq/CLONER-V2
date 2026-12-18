@@ -237,11 +237,21 @@ public class BLocationManagerService extends IBLocationManagerService.Stub imple
             while (locationListener.pingBinder()) {
                 IInterface iInterface = BRILocationListenerStub.get().asInterface(locationListener);
                 LocationRecord locationRecord = mLocationListeners.get(locationListener);
+                // Listener sudah dilepas (removeUpdates): hentikan, jangan berputar selamanya.
                 if (locationRecord == null)
-                    continue;
+                    break;
                 BLocation location = getLocation(locationRecord.userId, locationRecord.packageName);
-                if (location == null)
+                if (location == null) {
+                    // Lokasi palsu mati: sebelumnya loop ini berputar tanpa jeda (100% CPU,
+                    // HP panas dan berat). Sekarang tidur dulu.
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
                     continue;
+                }
                 if (location.equals(lastLocation) && (System.currentTimeMillis() - l) < 3000) {
                     try {
                         Thread.sleep(1000);

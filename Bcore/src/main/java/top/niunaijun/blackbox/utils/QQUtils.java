@@ -13,7 +13,7 @@ public class QQUtils {
             Field uin_reportlog_level = aClass.getDeclaredField("UIN_REPORTLOG_LEVEL");
             uin_reportlog_level.setAccessible(true);
             uin_reportlog_level.set(null, 1000);
-            Log.d("QQUtils", "hackLog: success");
+            Slog.d("QQUtils", "hackLog: success");
         } catch (Throwable e) {
             e.printStackTrace();
         }
