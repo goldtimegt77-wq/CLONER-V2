@@ -53,6 +53,7 @@ class AppsFragment : Fragment() {
     private val viewBinding: FragmentAppsBinding by inflate()
 
     private var popupMenu: PopupMenu? = null
+    private val appsAdapter = AppsAdapter()
 
     // Daftar lengkap (belum difilter) dan kata kunci pencarian saat ini
     private var allApps: List<AppInfo> = emptyList()
@@ -90,7 +91,7 @@ class AppsFragment : Fragment() {
             viewBinding.stateView.showEmpty()
 
             mAdapter =
-                RVAdapter<AppInfo>(requireContext(), AppsAdapter()).bind(viewBinding.recyclerView)
+                RVAdapter<AppInfo>(requireContext(), appsAdapter).bind(viewBinding.recyclerView)
 
             viewBinding.recyclerView.adapter = mAdapter
             
@@ -163,6 +164,10 @@ class AppsFragment : Fragment() {
 
             mAdapter.setItemClickListener { _, data, _ ->
                 try {
+                    if (appsAdapter.selectionMode) {
+                        toggleSelection(data.packageName)
+                        return@setItemClickListener
+                    }
                     showLoading()
                     viewModel.launchApk(data.packageName, userID)
                 } catch (e: Exception) {
@@ -173,6 +178,7 @@ class AppsFragment : Fragment() {
 
             interceptTouch()
             setOnLongClick()
+            setupMultiLaunchBar()
             return viewBinding.root
         } catch (e: Exception) {
             Log.e(TAG, "Error in onCreateView: ${e.message}")
@@ -387,6 +393,10 @@ class AppsFragment : Fragment() {
                                     R.id.app_hide_apps -> {
                                         showHideApps(data)
                                     }
+
+                                    R.id.app_multi_launch -> {
+                                        startSelection(data.packageName)
+                                    }
                                 }
                                 return@setOnMenuItemClickListener true
                             } catch (e: Exception) {
@@ -443,6 +453,17 @@ class AppsFragment : Fragment() {
                     }
                 } catch (e: Exception) {
                     Log.e(TAG, "Error observing launch data: ${e.message}")
+                }
+            }
+
+            viewModel.multiLaunchLiveData.observe(viewLifecycleOwner) { result ->
+                try {
+                    if (result != null && appsAdapter.selectionMode) {
+                        exitSelection()
+                        toast(getString(R.string.multi_launch_result, result.first, result.second))
+                    }
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error observing multi launch: ${e.message}")
                 }
             }
 
@@ -550,6 +571,57 @@ class AppsFragment : Fragment() {
     }
 
     
+    // ---------- "Buka Bersama": pilih beberapa aplikasi lalu buka sekaligus ----------
+
+    private fun setupMultiLaunchBar() {
+        try {
+            viewBinding.multiLaunchCancel.setOnClickListener { exitSelection() }
+            viewBinding.multiLaunchGo.setOnClickListener {
+                try {
+                    val picked = appsAdapter.selectedPackages.toList()
+                    if (picked.isEmpty()) {
+                        toast(R.string.multi_launch_none)
+                        return@setOnClickListener
+                    }
+                    viewModel.launchTogether(picked, userID)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error launching together: ${e.message}")
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error in setupMultiLaunchBar: ${e.message}")
+        }
+    }
+
+    private fun startSelection(firstPackage: String) {
+        appsAdapter.selectionMode = true
+        appsAdapter.selectedPackages.clear()
+        appsAdapter.selectedPackages.add(firstPackage)
+        viewBinding.multiLaunchBar.visibility = View.VISIBLE
+        updateSelectionBar()
+        mAdapter.notifyDataSetChanged()
+    }
+
+    private fun toggleSelection(packageName: String) {
+        if (!appsAdapter.selectedPackages.remove(packageName)) {
+            appsAdapter.selectedPackages.add(packageName)
+        }
+        updateSelectionBar()
+        mAdapter.notifyDataSetChanged()
+    }
+
+    private fun exitSelection() {
+        appsAdapter.selectionMode = false
+        appsAdapter.selectedPackages.clear()
+        viewBinding.multiLaunchBar.visibility = View.GONE
+        mAdapter.notifyDataSetChanged()
+    }
+
+    private fun updateSelectionBar() {
+        viewBinding.multiLaunchCount.text =
+                getString(R.string.multi_launch_count, appsAdapter.selectedPackages.size)
+    }
+
     /** Sembunyikan Aplikasi (HMA): pilih aplikasi lain di ruang ini yang tidak boleh dilihat [info]. */
     private fun showHideApps(info: AppInfo) {
         try {

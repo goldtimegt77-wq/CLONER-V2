@@ -96,6 +96,34 @@
     <string name="disable_gms">Matikan Layanan</string>
     <string name="disable_gms_hint">Hapus lingkungan layanan Google saat ini? Data layanan Google akan dihapus.</string>
     <string name="no_gms">Saat ini belum ada lingkungan layanan Google di HP ini.</string>
+    <!-- IP Finder -->
+    <string name="ip_finder_title">Cek IP</string>
+    <string name="ip_finder_menu">Cek IP</string>
+    <string name="ip_finder_menu_summary">Lihat IP publik dan IP lokal HP</string>
+    <string name="ip_finder_note">IP publik diambil dari layanan internet, jadi bisa berbeda dari IP lokal di jaringan Anda.</string>
+    <string name="ip_finder_public_label">IP publik</string>
+    <string name="ip_finder_local_label">IP lokal</string>
+    <string name="ip_finder_network_label">Jenis jaringan</string>
+    <string name="ip_finder_refresh">Segarkan</string>
+    <string name="ip_finder_loading">Memuat…</string>
+    <string name="ip_finder_fail">Gagal mengambil IP publik</string>
+    <string name="ip_finder_unknown">Tidak diketahui</string>
+    <string name="ip_finder_no_network">Tidak ada jaringan</string>
+    <string name="ip_finder_wifi">Wi-Fi</string>
+    <string name="ip_finder_cellular">Seluler</string>
+    <string name="ip_finder_ethernet">Ethernet</string>
+    <string name="ip_finder_other">Lainnya</string>
+    <!-- Terapkan lokasi ke semua aplikasi -->
+    <string name="location_apply_all_menu">Terapkan lokasi ke semua aplikasi</string>
+    <string name="location_apply_all_confirm">Pilih titik di peta lalu terapkan ke %1$d aplikasi di ruang ini?</string>
+    <string name="location_apply_all_done">Lokasi diterapkan ke %1$d aplikasi: %2$s, %3$s</string>
+    <string name="location_apply_all_empty">Belum ada aplikasi di ruang ini</string>
+    <!-- Buka Bersama -->
+    <string name="multi_launch_menu">Buka Bersama</string>
+    <string name="multi_launch_go">Buka</string>
+    <string name="multi_launch_count">%1$d dipilih</string>
+    <string name="multi_launch_none">Pilih minimal satu aplikasi</string>
+    <string name="multi_launch_result">%1$d dari %2$d aplikasi dibuka</string>
     <string name="hma_menu">Sembunyikan Aplikasi (HMA)</string>
     <string name="hma_title">Sembunyikan dari: %1$s</string>
     <string name="hma_save">Simpan</string>

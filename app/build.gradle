@@ -45,6 +45,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Alur GitHub membangun assembleDebug. APK tetap TIDAK debuggable supaya ringan
+            // dan aplikasi di dalam kloning tidak berjalan di host berstatus debug.
+            debuggable false
+        }
         release {
             signingConfig signingConfigs.debug
             // Build rilis TIDAK debuggable (lebih cepat, dan aplikasi di dalam kloning tidak

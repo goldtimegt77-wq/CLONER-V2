@@ -1,0 +1,12 @@
+PEMULIHAN BUILD (4 file). Unggah isi folder ini ke repo CLONER-V2, lalu jalankan Build.
+
+Penyebab gagal build: paket saya sebelumnya menimpa strings.xml, AppsFragment.kt dan app_menu.xml
+versi terbaru Anda, sehingga string IP Finder, Terapkan Lokasi ke Semua dan Buka Bersama hilang.
+
+Dipulihkan:
+- strings.xml: semua string yang hilang ditambahkan lagi (teks Indonesia ditulis ulang, boleh diubah).
+- AppsFragment.kt + app_menu.xml: fitur "Buka Bersama" (tekan lama ikon > Buka Bersama > pilih
+  aplikasi > Buka) dipasang kembali memakai layout/adapter/viewmodel milik Anda yang sudah ada.
+  Fitur HMA dan perbaikan sebelumnya tetap ada.
+- app/build.gradle: build debug dibuat non-debuggable (workflow Anda tetap assembleDebug).
+Belum diuji build di sini. Jika masih gagal, kirim 30 baris error pertama dari log.
