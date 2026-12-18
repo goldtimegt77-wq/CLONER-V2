@@ -67,8 +67,8 @@ object RockerManager {
             
             application.registerActivityLifecycleCallbacks(
                     object : BaseActivityLifecycleCallback {
-                        override fun onActivityStarted(activity: Activity) {
-                            super.onActivityStarted(activity)
+                        override fun onActivityResumed(activity: Activity) {
+                            super.onActivityResumed(activity)
                             try {
                                 FloatingView.get().attach(activity)
                                 Log.d(
@@ -83,8 +83,8 @@ object RockerManager {
                             }
                         }
 
-                        override fun onActivityStopped(activity: Activity) {
-                            super.onActivityStopped(activity)
+                        override fun onActivityPaused(activity: Activity) {
+                            super.onActivityPaused(activity)
                             try {
                                 FloatingView.get().detach(activity)
                                 Log.d(

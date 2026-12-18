@@ -44,7 +44,18 @@ public class SimpleCrashFix {
             Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
                 @Override
                 public void uncaughtException(Thread thread, Throwable throwable) {
-                    
+                    // Exception di thread utama TIDAK boleh ditelan: looper utama sudah mati
+                    // sehingga UI membeku (sentuhan tidak merespons / "sentuhan hantu").
+                    // Teruskan ke handler asli agar proses direstart dengan bersih.
+                    if (thread == android.os.Looper.getMainLooper().getThread()) {
+                        if (currentHandler != null) {
+                            currentHandler.uncaughtException(thread, throwable);
+                        } else {
+                            android.os.Process.killProcess(android.os.Process.myPid());
+                        }
+                        return;
+                    }
+
                     if (isNullContextCrash(throwable)) {
                         Slog.w(TAG, "Caught null context crash, preventing crash: " + throwable.getMessage());
                         BlackBoxCore.get().sendLogs("CRASH DETECTED (Caught/NullContext): " + throwable.getMessage(), true);

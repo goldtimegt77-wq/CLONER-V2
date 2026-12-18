@@ -1,0 +1,30 @@
+PERBAIKAN CLONER (crash / berat / sentuhan hantu)
+
+CARA PAKAI: unggah ISI folder ini ke repo GitHub (Add file > Upload files), commit, lalu
+Actions > Build Cloner APK > Run workflow. File dengan path sama akan menimpa yang lama.
+APK belum dibangun di sini (SDK Android tidak bisa diunduh di lingkungan saya).
+
+YANG DIUBAH
+1. StackTraceFilter.java - Memasang handler crash yang MENELAN semua exception (tidak
+   diteruskan). Error di thread utama membuat UI mati diam-diam: aplikasi membeku, sentuhan
+   tidak merespons lalu tiba-tiba force close. Sekarang kosong.
+2. NativeCrashPrevention.java - Ikut menimpa handler crash. Dihapus.
+3. SimpleCrashFix.java - Tidak lagi menelan exception di thread utama.
+4. CrashMonitor.java - Handler sekarang hanya mencatat ke files/crash_logs lalu meneruskan
+   ke handler sebelumnya. Pemeriksaan berkala tiap 30/60 detik di thread utama + System.gc()
+   dimatikan (penyebab berat).
+5. Slog.java - Log verbose/debug/info dimatikan default (dipanggil ratusan kali di jalur
+   hook). Warning/error tetap. Untuk debugging: Slog.VERBOSE = true.
+6. RockerManager.kt - Joystick GPS melayang hanya terpasang saat activity tampil (resumed),
+   dilepas saat paused, supaya tidak menutupi layar saat transisi. Hanya aktif jika
+   Lokasi Palsu dinyalakan untuk aplikasi itu.
+
+YANG BELUM BISA DIPASTIKAN
+- Shopee gagal daftar akun / muncul peringatan: tanpa log atau screenshot pesannya, penyebab
+  tidak bisa dipastikan. Jika pesannya soal "lingkungan tidak aman / aplikasi kloning",
+  itu deteksi anti-penipuan Shopee dan tidak saya tembus. Kirim teks peringatan + log.
+- Sentuhan hantu: kandidat terkuat adalah thread utama yang membeku (poin 1-4). Jika masih
+  ada, matikan Lokasi Palsu untuk aplikasi itu dan uji lagi.
+
+BANTU DIAGNOSA: setelah crash, ambil berkas files/crash_logs/crash_*.log di data aplikasi
+Cloner, atau logcat, dan kirim ke saya.

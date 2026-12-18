@@ -8,35 +8,48 @@ import android.util.Log;
 public final class Slog {
      public static final int LOG_ID_SYSTEM = 3;
 
+    /**
+     * Log verbose/debug/info dimatikan secara default. Core memanggil Slog ratusan kali di
+     * jalur panas (hook binder, activity, provider) sehingga log berlebih membuat HP berat.
+     * Warning dan error tetap tercatat. Ubah ke true hanya saat debugging.
+     */
+    public static volatile boolean VERBOSE = false;
+
     private Slog() {
     }
 
     public static int v(String tag, String msg) {
+        if (!VERBOSE) return 0;
         return Log.println(Log.VERBOSE, tag, msg);
     }
 
     public static int v(String tag, String msg, Throwable tr) {
+        if (!VERBOSE) return 0;
         return Log.println(Log.VERBOSE, tag,
                 msg + '\n' + Log.getStackTraceString(tr));
     }
 
     
     public static int d(String tag, String msg) {
+        if (!VERBOSE) return 0;
         return Log.println(Log.DEBUG, tag, msg);
     }
 
     
     public static int d(String tag, String msg, Throwable tr) {
+        if (!VERBOSE) return 0;
         return Log.println(Log.DEBUG, tag,
                 msg + '\n' + Log.getStackTraceString(tr));
     }
 
     
     public static int i(String tag, String msg) {
+        if (!VERBOSE) return 0;
         return Log.println(Log.INFO, tag, msg);
     }
 
     public static int i(String tag, String msg, Throwable tr) {
+        if (!VERBOSE) return 0;
         return Log.println(Log.INFO, tag,
                 msg + '\n' + Log.getStackTraceString(tr));
     }

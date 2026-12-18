@@ -93,12 +93,8 @@ public class NativeCrashPrevention {
             Slog.d(TAG, "Signal handlers prepared (requires native implementation)");
             
             
-            Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
-                @Override
-                public void uncaughtException(Thread thread, Throwable throwable) {
-                    handleNativeCrash(thread, throwable);
-                }
-            });
+            // Tidak lagi menimpa default UncaughtExceptionHandler: handler tunggal ada di
+            // CrashMonitor supaya tidak saling timpa dan tidak menelan crash thread utama.
             
         } catch (Exception e) {
             Slog.w(TAG, "Failed to install signal handlers: " + e.getMessage());

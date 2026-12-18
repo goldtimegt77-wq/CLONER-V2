@@ -137,10 +137,23 @@ public class CrashMonitor {
     private static void installGlobalCrashHandlers() {
         try {
             
+            final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
             Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
                 @Override
                 public void uncaughtException(Thread thread, Throwable throwable) {
-                    handleCrash("JavaException", thread, throwable);
+                    // Cukup catat ke berkas log lalu TERUSKAN ke handler sebelumnya.
+                    // Sebelumnya exception ditelan di sini sehingga thread utama mati
+                    // diam-diam dan aplikasi membeku.
+                    try {
+                        sTotalCrashes.incrementAndGet();
+                        writeCrashLog(createCrashInfo("JavaException", thread, throwable));
+                    } catch (Throwable ignored) {
+                    }
+                    if (previous != null) {
+                        previous.uncaughtException(thread, throwable);
+                    } else {
+                        android.os.Process.killProcess(android.os.Process.myPid());
+                    }
                 }
             });
             
@@ -174,10 +187,8 @@ public class CrashMonitor {
             sIsMonitoring = true;
             
             
-            startPeriodicHealthChecks();
-            
-            
-            startCrashPatternAnalysis();
+            // Pemeriksaan berkala dimatikan: berjalan di thread utama tiap 30/60 detik,
+            // memanggil System.gc() dan membuat aplikasi terasa berat.
             
             Slog.d(TAG, "Crash monitoring started");
             
