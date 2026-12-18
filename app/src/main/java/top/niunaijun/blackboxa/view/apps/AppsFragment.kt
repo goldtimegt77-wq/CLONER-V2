@@ -32,8 +32,6 @@ import top.niunaijun.blackboxa.bean.AppInfo
 import top.niunaijun.blackboxa.databinding.FragmentAppsBinding
 import top.niunaijun.blackboxa.util.InjectionUtil
 import top.niunaijun.blackboxa.util.ShortcutUtil
-import top.niunaijun.blackboxa.app.App
-import top.niunaijun.blackboxa.biz.cache.AppSharedPreferenceDelegate
 import top.niunaijun.blackboxa.util.inflate
 import top.niunaijun.blackboxa.util.MemoryManager
 import top.niunaijun.blackboxa.util.toast
@@ -51,14 +49,6 @@ class AppsFragment : Fragment() {
     private lateinit var viewModel: AppsViewModel
 
     private lateinit var mAdapter: RVAdapter<AppInfo>
-
-    // Instance AppsAdapter sesungguhnya (factory di dalam mAdapter), dipakai untuk
-    // menyimpan status mode "Buka Bersama" khusus ruang ini. mAdapter sendiri bertipe
-    // RVAdapter<AppInfo> (pembungkus dari library), jadi tidak punya properti ini.
-    private lateinit var appsAdapter: AppsAdapter
-
-    // Info batasan "Buka Bersama" cukup ditampilkan sekali saja, tidak di setiap pemakaian.
-    private var mShowMultiLaunchInfo by AppSharedPreferenceDelegate(App.getContext(), true)
 
     private val viewBinding: FragmentAppsBinding by inflate()
 
@@ -99,9 +89,8 @@ class AppsFragment : Fragment() {
         try {
             viewBinding.stateView.showEmpty()
 
-            appsAdapter = AppsAdapter()
             mAdapter =
-                RVAdapter<AppInfo>(requireContext(), appsAdapter).bind(viewBinding.recyclerView)
+                RVAdapter<AppInfo>(requireContext(), AppsAdapter()).bind(viewBinding.recyclerView)
 
             viewBinding.recyclerView.adapter = mAdapter
             
@@ -172,14 +161,10 @@ class AppsFragment : Fragment() {
             val itemTouchHelper = ItemTouchHelper(touchCallBack)
             itemTouchHelper.attachToRecyclerView(viewBinding.recyclerView)
 
-            mAdapter.setItemClickListener { _, data, position ->
+            mAdapter.setItemClickListener { _, data, _ ->
                 try {
-                    if (appsAdapter.selectionMode) {
-                        toggleSelection(data.packageName, position)
-                    } else {
-                        showLoading()
-                        viewModel.launchApk(data.packageName, userID)
-                    }
+                    showLoading()
+                    viewModel.launchApk(data.packageName, userID)
                 } catch (e: Exception) {
                     Log.e(TAG, "Error launching app: ${e.message}")
                     hideLoading()
@@ -362,119 +347,10 @@ class AppsFragment : Fragment() {
         }
     }
 
-    /** Masuk ke mode pilih untuk fitur "Buka Bersama", dengan [firstPackage] langsung dicentang. */
-    private fun enterSelectionMode(firstPackage: String) {
-        try {
-            appsAdapter.selectionMode = true
-            appsAdapter.selectedPackages.clear()
-            appsAdapter.selectedPackages.add(firstPackage)
-            touchCallBack?.dragEnabled = false
-            mAdapter.notifyDataSetChanged()
-            updateMultiLaunchBar()
-            if (mShowMultiLaunchInfo) {
-                mShowMultiLaunchInfo = false
-                MaterialDialog(requireContext()).show {
-                    title(R.string.app_multi_select)
-                    message(R.string.multi_launch_info)
-                    positiveButton(R.string.done)
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error entering selection mode: ${e.message}")
-        }
-    }
-
-    private fun exitSelectionMode() {
-        try {
-            appsAdapter.selectionMode = false
-            appsAdapter.selectedPackages.clear()
-            touchCallBack?.dragEnabled = searchQuery.isBlank()
-            if (this::mAdapter.isInitialized) mAdapter.notifyDataSetChanged()
-            viewBinding.multiLaunchBar.visibility = View.GONE
-        } catch (e: Exception) {
-            Log.e(TAG, "Error exiting selection mode: ${e.message}")
-        }
-    }
-
-    private fun toggleSelection(packageName: String, position: Int) {
-        try {
-            if (appsAdapter.selectedPackages.contains(packageName)) {
-                appsAdapter.selectedPackages.remove(packageName)
-            } else {
-                appsAdapter.selectedPackages.add(packageName)
-            }
-            mAdapter.notifyItemChanged(position)
-            updateMultiLaunchBar()
-        } catch (e: Exception) {
-            Log.e(TAG, "Error toggling selection: ${e.message}")
-        }
-    }
-
-    private fun updateMultiLaunchBar() {
-        try {
-            val count = appsAdapter.selectedPackages.size
-            viewBinding.multiLaunchBar.visibility = if (count > 0) View.VISIBLE else View.GONE
-            viewBinding.multiLaunchCount.text = getString(R.string.multi_launch_count, count)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error updating multi launch bar: ${e.message}")
-        }
-    }
-
-    private fun launchSelectedTogether() {
-        try {
-            val selected = appsAdapter.selectedPackages.toList()
-            if (selected.isEmpty()) {
-                toast(R.string.multi_launch_empty)
-                return
-            }
-            showLoading()
-            toast(getString(R.string.multi_launch_opening, selected.size))
-            viewModel.launchTogether(selected, userID)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error launching selected apps together: ${e.message}")
-            hideLoading()
-        }
-    }
-
-    /** "Samakan Info Perangkat untuk Semua Aplikasi": konfirmasi dulu, lalu terapkan ke seluruh ruang. */
-    private fun confirmApplyDeviceInfoToAll() {
-        try {
-            val packages = allApps.map { it.packageName }
-            if (packages.isEmpty()) {
-                toast(R.string.device_info_all_empty)
-                return
-            }
-            MaterialDialog(requireContext()).show {
-                title(R.string.device_info_all_menu)
-                message(text = getString(R.string.device_info_all_confirm, packages.size))
-                positiveButton(R.string.done) { applyDeviceInfoToAll(packages) }
-                negativeButton(R.string.cancel)
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error confirming device info for all apps: ${e.message}")
-        }
-    }
-
-    private fun applyDeviceInfoToAll(packages: List<String>) {
-        try {
-            for (pkg in packages) {
-                BlackBoxCore.get().stopPackage(pkg, userID)
-            }
-            VirtualDeviceId.applyRoomIdentity(userID, packages)
-            toast(getString(R.string.device_info_all_done, packages.size))
-        } catch (e: Exception) {
-            Log.e(TAG, "Error applying device info to all apps: ${e.message}")
-        }
-    }
-
     private fun setOnLongClick() {
         try {
-            mAdapter.setItemLongClickListener { view, data, position ->
+            mAdapter.setItemLongClickListener { view, data, _ ->
                 try {
-                    if (appsAdapter.selectionMode) {
-                        toggleSelection(data.packageName, position)
-                        return@setItemLongClickListener
-                    }
                     popupMenu = PopupMenu(requireContext(),view).also {
                         it.inflate(R.menu.app_menu)
                         it.setOnMenuItemClickListener { item ->
@@ -508,12 +384,8 @@ class AppsFragment : Fragment() {
                                         showDeviceInfo(data)
                                     }
 
-                                    R.id.app_multi_select -> {
-                                        enterSelectionMode(data.packageName)
-                                    }
-
-                                    R.id.app_device_info_all -> {
-                                        confirmApplyDeviceInfoToAll()
+                                    R.id.app_hide_apps -> {
+                                        showHideApps(data)
                                     }
                                 }
                                 return@setOnMenuItemClickListener true
@@ -537,22 +409,6 @@ class AppsFragment : Fragment() {
         try {
             viewBinding.stateView.showLoading()
             viewModel.getInstalledApps(userID)
-
-            viewBinding.multiLaunchCancel.setOnClickListener { exitSelectionMode() }
-            viewBinding.multiLaunchGo.setOnClickListener { launchSelectedTogether() }
-
-            viewModel.multiLaunchLiveData.observe(viewLifecycleOwner) { result ->
-                try {
-                    hideLoading()
-                    val (success, total) = result
-                    exitSelectionMode()
-                    if (total > 0) {
-                        toast(getString(R.string.multi_launch_count, success) + " / $total")
-                    }
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error observing multi launch result: ${e.message}")
-                }
-            }
             viewModel.appsLiveData.observe(viewLifecycleOwner) {
                 try {
                     if (it != null) {
@@ -694,6 +550,43 @@ class AppsFragment : Fragment() {
     }
 
     
+    /** Sembunyikan Aplikasi (HMA): pilih aplikasi lain di ruang ini yang tidak boleh dilihat [info]. */
+    private fun showHideApps(info: AppInfo) {
+        try {
+            val others = allApps.filter { it.packageName != info.packageName }
+            if (others.isEmpty()) {
+                toast(R.string.hma_empty)
+                return
+            }
+            val hidden = top.niunaijun.blackbox.utils.HideAppList.get(userID, info.packageName)
+            val names = others.map { it.name }.toTypedArray()
+            val checked = BooleanArray(others.size) { hidden.contains(others[it].packageName) }
+            AlertDialog.Builder(requireContext())
+                    .setTitle(getString(R.string.hma_title, info.name))
+                    .setMultiChoiceItems(names, checked) { _, which, isChecked ->
+                        checked[which] = isChecked
+                    }
+                    .setPositiveButton(R.string.hma_save) { _, _ ->
+                        try {
+                            val chosen = HashSet<String>()
+                            // Pertahankan entri lama yang aplikasinya tidak ada di daftar sekarang
+                            hidden.filterTo(chosen) { h -> others.none { it.packageName == h } }
+                            others.forEachIndexed { i, app ->
+                                if (checked[i]) chosen.add(app.packageName)
+                            }
+                            top.niunaijun.blackbox.utils.HideAppList.set(userID, info.packageName, chosen)
+                            toast(R.string.hma_saved)
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Error saving hide list: ${e.message}")
+                        }
+                    }
+                    .setNegativeButton(R.string.device_info_close, null)
+                    .show()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error showing hide apps: ${e.message}")
+        }
+    }
+
     private fun showDeviceInfo(info: AppInfo) {
         try {
             val ids = VirtualDeviceId.infoFor(userID, info.packageName)

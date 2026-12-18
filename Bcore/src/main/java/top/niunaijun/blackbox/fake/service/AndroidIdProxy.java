@@ -157,21 +157,27 @@ public class AndroidIdProxy extends ClassInvocationStub {
     }
 
     
+    /**
+     * ID cadangan HARUS stabil. Dulu memakai Math.random() sehingga Android ID berubah di
+     * setiap panggilan; aplikasi menganggap perangkat berganti lalu logout / minta verifikasi
+     * ulang / gagal daftar. Sekarang memakai ID virtual tetap milik ruang + aplikasi ini.
+     */
     private static String generateMockAndroidId() {
-        
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 16; i++) {
-            sb.append(Integer.toHexString((int) (Math.random() * 16)));
+        try {
+            String id = top.niunaijun.blackbox.utils.VirtualDeviceId.androidId();
+            if (id != null && !id.isEmpty()) {
+                return id;
+            }
+        } catch (Throwable ignored) {
         }
-        String mockId = sb.toString().toUpperCase();
-        Slog.d(TAG, "AndroidId: Generated mock Android ID: " + mockId);
-        return mockId;
+        return "0123456789abcdef";
     }
 
     private static Long generateMockAndroidIdLong() {
-        
-        long mockId = (long) (Math.random() * Long.MAX_VALUE);
-        Slog.d(TAG, "AndroidId: Generated mock Android ID long: " + mockId);
-        return mockId;
+        try {
+            return Long.parseUnsignedLong(generateMockAndroidId(), 16);
+        } catch (Throwable e) {
+            return 0x0123456789abcdefL;
+        }
     }
 }

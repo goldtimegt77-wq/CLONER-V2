@@ -93,7 +93,7 @@ public class DeviceIdProxy extends ClassInvocationStub {
                 return method.invoke(who, args);
             } catch (Exception e) {
                 Slog.w(TAG, "GenerateDeviceId error, returning default device ID: " + e.getMessage());
-                return "generated_device_id_" + System.currentTimeMillis();
+                return "generated_device_id_" + top.niunaijun.blackbox.utils.VirtualDeviceId.androidId();
             }
         }
     }

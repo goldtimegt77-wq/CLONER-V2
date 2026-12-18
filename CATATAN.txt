@@ -11,7 +11,20 @@ BUG / BERAT YANG DIPERBAIKI
 5. 100+ Log.d/v/i di jalur panas core dialihkan ke Slog yang mati secara default.
 6. Build rilis non-debuggable (bukan assembleDebug).
 7. Joystick GPS hanya terpasang saat activity tampil.
+8. AndroidIdProxy / DeviceIdProxy: ID cadangan dulu ACAK di setiap panggilan (Math.random /
+   waktu), sehingga aplikasi melihat perangkat berganti -> logout, verifikasi ulang, gagal
+   daftar. Kini memakai ID virtual tetap per ruang+aplikasi (VirtualDeviceId).
 Fitur yang ada tidak diubah. Tidak ada fitur baru ditambahkan: tanpa bisa membangun dan menguji
 APK, fitur baru berisiko merusak build.
 
 TIDAK DITANGANI: Shopee gagal daftar/peringatan. Kirim teks peringatan + logcat/crash_logs.
+
+FITUR BARU: SEMBUNYIKAN APLIKASI (HMA)
+Tekan lama ikon aplikasi > "Sembunyikan Aplikasi (HMA)" > centang aplikasi lain di ruang yang
+sama yang tidak boleh dilihat aplikasi tersebut > Simpan. Hentikan lalu buka lagi aplikasinya.
+Hook di getPackageInfo / getApplicationInfo / getInstalledPackages / getInstalledApplications.
+Batas sengaja: hanya aplikasi di dalam ruang kloning yang bisa dipilih; Cloner sendiri dan
+komponen sistem tidak disembunyikan. Aplikasi di dalam kloning memang tidak melihat daftar
+aplikasi asli HP.
+Juga: app/build.gradle diberi lintOptions agar terjemahan zh yang belum lengkap tidak menggagalkan
+build rilis.

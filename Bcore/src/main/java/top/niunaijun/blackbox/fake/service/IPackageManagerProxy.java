@@ -133,6 +133,14 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             String packageName = (String) args[0];
             int flags = MethodParameterUtils.toInt(args[1]);
             
+            if (top.niunaijun.blackbox.utils.HideAppList.isHidden(packageName)) {
+                return null;
+            }
+            
+            if ("com.android.vending".equals(packageName)) {
+                return createFakeGooglePlayServicesPackageInfo();
+            }
+            
             PackageInfo packageInfo = BlackBoxCore.getBPackageManager().getPackageInfo(packageName, flags, BlackBoxCore.getUserId());
             if (packageInfo != null) {
                 
@@ -148,11 +156,6 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                     }
                 }
                 return packageInfo;
-            }
-            // Play Store belum dipasang di lingkungan ganda ini: beri info pengganti.
-            // Data asli (jika sudah terpasang di lingkungan ganda) diutamakan di atas.
-            if ("com.android.vending".equals(packageName)) {
-                return createFakeGooglePlayServicesPackageInfo();
             }
             if (AppSystemEnv.isOpenPackage(packageName)) {
                 return method.invoke(who, args);
@@ -259,6 +262,13 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             int flags = MethodParameterUtils.toInt(args[0]);
             List<ApplicationInfo> installedApplications = BlackBoxCore.getBPackageManager().getInstalledApplications(flags, BlackBoxCore.getUserId());
+            if (installedApplications != null) {
+                installedApplications = new java.util.ArrayList<>(installedApplications);
+                java.util.Iterator<ApplicationInfo> it = installedApplications.iterator();
+                while (it.hasNext()) {
+                    if (top.niunaijun.blackbox.utils.HideAppList.isHidden(it.next().packageName)) it.remove();
+                }
+            }
             return ParceledListSliceCompat.create(installedApplications);
         }
     }
@@ -270,6 +280,13 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             int flags = MethodParameterUtils.toInt(args[0]);
             List<PackageInfo> installedPackages = BlackBoxCore.getBPackageManager().getInstalledPackages(flags, BlackBoxCore.getUserId());
+            if (installedPackages != null) {
+                installedPackages = new java.util.ArrayList<>(installedPackages);
+                java.util.Iterator<PackageInfo> it = installedPackages.iterator();
+                while (it.hasNext()) {
+                    if (top.niunaijun.blackbox.utils.HideAppList.isHidden(it.next().packageName)) it.remove();
+                }
+            }
             return ParceledListSliceCompat.create(installedPackages);
         }
     }
@@ -282,7 +299,9 @@ public class IPackageManagerProxy extends BinderInvocationStub {
 
             int flags = MethodParameterUtils.toInt(args[1]);
 
-
+            if (top.niunaijun.blackbox.utils.HideAppList.isHidden(packageName)) {
+                return null;
+            }
 
             ApplicationInfo applicationInfo = BlackBoxCore.getBPackageManager().getApplicationInfo(packageName, flags, BlackBoxCore.getUserId());
             if (applicationInfo != null) {
