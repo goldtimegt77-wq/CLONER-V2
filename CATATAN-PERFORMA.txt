@@ -1,0 +1,16 @@
+TAMBAHAN PERFORMA (di atas perbaikan crash sebelumnya)
+
+Masalah: workflow membangun assembleDebug. APK debug itu "debuggable": jalan lebih lambat,
+dan semua aplikasi di dalam kloning ikut berjalan di host berstatus debug (lebih berat dan
+lebih mudah bermasalah).
+
+Perubahan:
+1. .github/workflows/build-cloner.yml - bangun assembleRelease (bukan Debug). Tanda tangan
+   tetap memakai keystore Anda, jadi bisa update tanpa hapus-instal.
+2. app/build.gradle - release: debuggable false, R8/minify mati (aman untuk refleksi core).
+3. Bcore/build.gradle - minify mati.
+
+CARA: unggah isi folder ini ke repo (menimpa file lama), lalu Actions > Build Cloner APK.
+Catatan: belum saya build/uji di sini (SDK tidak tersedia). Jika build gagal, kirim Build-Log.
+Ini fokus performa saja, bukan fitur Ruang Kedua. Setelah APK terpasang, kalau masih berat,
+kirim logcat agar bisa dicari titik lambatnya.
