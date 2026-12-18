@@ -1,0 +1,5 @@
+2 file. Unggah ke repo CLONER-V2 SETELAH paket Cloner-Perbaikan-V2 (AppsFragment.kt ini sudah
+memuat isinya, jadi menimpanya aman).
+- AppsFragment.kt: daftar aplikasi tidak lagi dimuat ulang (beserta semua ikon) setiap kembali
+  dari aplikasi kloning; callback layanan didaftarkan sekali (dulu menumpuk tiap onStart).
+- AppsAdapter.kt: listener onPreDraw yang tidak berguna di tiap item dihapus.
