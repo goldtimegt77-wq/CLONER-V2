@@ -38,3 +38,6 @@ TAMBAHAN: ID PERANGKAT SATU RUANG
 - Menu titik tiga > "ID perangkat ruang ini": Aktifkan / Acak ulang / Matikan.
 - Aktif = semua aplikasi di ruang itu (termasuk yang dipasang nanti) memakai satu set IMEI, Android ID, serial, IMSI.
 - IMEI manual per aplikasi tetap diutamakan.
+
+TAMPILAN: fitur ruang (ID perangkat, jaringan lokal, Ganti IP, daftar proxy, proxy ruang, aplikasi tersembunyi)
+dikelompokkan dalam satu submenu "Pengaturan ruang ini" di menu titik tiga.
