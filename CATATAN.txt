@@ -1,8 +1,40 @@
-PAKET LANJUTAN (13 file). Unggah ke repo CLONER-V2 SETELAH paket sebelumnya (file ini lebih baru).
-1. RockerView.java: status gambar joystick tidak lagi static (saling memengaruhi), diaktifkan ulang
-   saat surface dibuat, dan lockCanvas null tidak lagi menyebabkan NPE berulang.
-2. IPackageManagerProxy.java: HMA kini juga menyaring pencarian activity (queryIntentActivities),
-   jalur yang dipakai aplikasi untuk membaca daftar peluncur.
-3. Pengaturan > "Bagikan log crash": mengirim 5 log crash terbaru lewat menu Bagikan.
-4. Log Log.d/v/i di kode aplikasi utama dialihkan ke Slog (mati secara default) -> lebih ringan.
-Tidak dikerjakan: R8/minify (berisiko merusak fitur berbasis refleksi tanpa bisa diuji build).
+CLONER-LENGKAP (24 file) - unggah SEKALI: Add file > Upload files > seret ISI folder ini > Commit > Run BUILD CLONER.
+
+BARU: PROXY / IP KHUSUS PER APLIKASI
+Tekan lama aplikasi > "Proxy / IP khusus" > pilih SOCKS5/HTTP, isi alamat, port, (pengguna & sandi) >
+tombol "Uji" menampilkan IP publik lewat proxy > Simpan > hentikan lalu buka lagi aplikasinya.
+Anda harus punya server proxy sendiri; Cloner tidak membuat IP.
+BATAS: hanya lalu lintas yang memakai API jaringan Java (HttpURLConnection/OkHttp/Socket). Soket native
+(Cronet, mesin WebView, library C/C++) tetap memakai IP asli HP. Jika proxy mati, koneksi Java gagal
+(tidak jatuh ke IP asli). Kata sandi proxy disimpan sebagai teks di data privat Cloner.
+
+Isi lain: pemulihan string/Buka Bersama, daftar mulus, polesan tampilan, HMA (3 jalur), joystick,
+Bagikan log crash, log ringan, build non-debuggable. Belum diuji build; jika gagal kirim 30 baris error pertama.
+
+NEKOBOX: dipakai sebagai APK TERPISAH. Jalankan NekoBox (Mixed port default 2080), lalu di dialog
+"Proxy / IP khusus" tekan "Isi otomatis: NekoBox lokal". Semua aplikasi yang memakai pengaturan ini
+keluar lewat profil NekoBox yang sedang aktif (satu profil = satu IP keluar).
+
+PROXY PER RUANG: menu titik tiga > "Proxy ruang ini" memasang proxy bawaan untuk semua aplikasi di ruang
+yang sedang dibuka. Aplikasi yang punya proxy sendiri ("Proxy / IP khusus") memakai miliknya.
+Cakupan sama: hanya lalu lintas jaringan Java; soket native tetap memakai IP asli HP.
+
+TAMBAHAN: PROXY NATIVE PER RUANG/APLIKASI
+- Hook native connect() (Hook/NetProxyHook.cpp) membuat soket native (Cronet, WebView, C/C++) ikut lewat proxy
+  yang diset di "Proxy ruang ini" / "Proxy / IP khusus". Hanya aktif bila proxy diisi.
+- Perlu build native (NDK) saat GitHub Actions berjalan: file C++ baru + Android.mk + BoxCore.cpp berubah.
+- Belum bisa: UDP/DNS biasa tidak ikut diproxy (QUIC ditolak agar jatuh ke TCP).
+
+TAMBAHAN: GANTI IP SATU TOMBOL
+- Menu titik tiga > "Daftar proxy ruang ini": tempel daftar proxy sekali (satu per baris).
+- Menu titik tiga > "Ganti IP ruang ini": proxy berikutnya diuji, dipasang ke ruang, lalu aplikasi di ruang itu dihentikan.
+- Aplikasi yang punya proxy sendiri (Proxy / IP khusus) tetap memakai miliknya.
+
+TAMBAHAN: JARINGAN LOKAL PER RUANG
+- Menu titik tiga > "Jaringan lokal ruang ini": lihat dan acak ulang SSID, IP lokal, MAC, BSSID yang dilihat aplikasi (lewat WifiInfo).
+- Satu ruang = satu identitas, stabil sampai Anda acak ulang. Ini BUKAN IP publik; untuk itu pakai Proxy.
+
+TAMBAHAN: ID PERANGKAT SATU RUANG
+- Menu titik tiga > "ID perangkat ruang ini": Aktifkan / Acak ulang / Matikan.
+- Aktif = semua aplikasi di ruang itu (termasuk yang dipasang nanti) memakai satu set IMEI, Android ID, serial, IMSI.
+- IMEI manual per aplikasi tetap diutamakan.

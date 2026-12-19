@@ -12,6 +12,7 @@
 #include <Hook/FileSystemHook.h>
 #include <Hook/BinderHook.h>
 #include <Hook/DexFileHook.h>
+#include <Hook/NetProxyHook.h>
 #include <Hook/RuntimeHook.h>
 #include "Utils/HexDump.h"
 #include "hidden_api.h"
@@ -138,6 +139,8 @@ static JNINativeMethod gMethods[] = {
         {"addIORule",  "(Ljava/lang/String;Ljava/lang/String;)V", (void *) addIORule},
         {"enableIO",   "()V",                                     (void *) enableIO},
         {"init",       "(I)V",                                    (void *) init},
+        {"setNetProxy", "(ILjava/lang/String;ILjava/lang/String;Ljava/lang/String;)V",
+                                                                  (void *) NetProxyHook::jniSetNetProxy},
 };
 
 int registerNativeMethods(JNIEnv *env, const char *className,

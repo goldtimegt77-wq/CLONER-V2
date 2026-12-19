@@ -35,8 +35,18 @@ public final class VirtualDeviceId {
         /** Model dan merek buatan sendiri; null bila tidak diubah. */
         public final String model;
         public final String brand;
+        /** Identitas jaringan lokal satu ruang (sama untuk semua aplikasi di ruang itu). */
+        public final String wifiSsid;
+        public final String wifiIp;
+        public final String wifiMac;
+        public final String wifiBssid;
 
-        Info(String seed, Properties cfg) {
+        Info(String seed, Properties cfg, String netSeed) {
+            wifiSsid = "WiFi-" + hex(netSeed, "ssid", 4).toUpperCase();
+            byte[] ih = hash(netSeed, "ip");
+            wifiIp = "192.168." + (1 + (ih[0] & 0xff) % 254) + "." + (2 + (ih[1] & 0xff) % 253);
+            wifiMac = mac(netSeed, "mac");
+            wifiBssid = mac(netSeed, "bssid");
             imei1 = pick(cfg, "imei1", deriveImei(seed, 0));
             imei2 = pick(cfg, "imei2", deriveImei(seed, 1));
             meid = pick(cfg, "meid", hex(seed, "meid", 14));
@@ -87,6 +97,102 @@ public final class VirtualDeviceId {
         }
     }
 
+    /** Benih jaringan lokal per RUANG (bukan per aplikasi), supaya satu ruang = satu "Wi-Fi". */
+    private static String readNetSeed(int userId) {
+        File dir = new File(BEnvironment.getUserDir(userId), ".vdevice");
+        dir.mkdirs();
+        try (RandomAccessFile file = new RandomAccessFile(new File(dir, "_netseed"), "rw")) {
+            file.getChannel().lock();
+            String value = file.readLine();
+            if (value == null || value.length() != 32) {
+                value = UUID.randomUUID().toString().replace("-", "");
+                file.setLength(0);
+                file.seek(0);
+                file.writeBytes(value);
+            }
+            return value;
+        } catch (Exception e) {
+            return "net:" + userId;
+        }
+    }
+
+    // ---------- identitas bersama satu ruang ----------
+
+    private static File roomSeedFile(int userId) {
+        File dir = new File(BEnvironment.getUserDir(userId), ".vdevice");
+        dir.mkdirs();
+        return new File(dir, "_roomseed");
+    }
+
+    /** null bila ruang ini belum memakai identitas bersama. */
+    private static String readRoomSeed(int userId) {
+        File f = roomSeedFile(userId);
+        if (!f.exists()) return null;
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f))) {
+            String v = r.readLine();
+            return (v != null && v.length() == 32) ? v : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public static boolean isRoomIdentity(int userId) {
+        return readRoomSeed(userId) != null;
+    }
+
+    /** Nyalakan identitas bersama (atau buat yang baru bila [renew]). Aplikasi harus dihentikan lalu dibuka lagi. */
+    public static void enableRoomIdentity(int userId, boolean renew) {
+        if (!renew && isRoomIdentity(userId)) return;
+        try (FileOutputStream out = new FileOutputStream(roomSeedFile(userId), false)) {
+            out.write(UUID.randomUUID().toString().replace("-", "").getBytes(StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            Slog.w(TAG, "Gagal menyimpan identitas ruang: " + e.getMessage());
+        }
+    }
+
+    public static void disableRoomIdentity(int userId) {
+        File f = roomSeedFile(userId);
+        if (f.exists() && !f.delete()) {
+            Slog.w(TAG, "Gagal menghapus identitas ruang: " + f);
+        }
+    }
+
+    /** {IMEI 1, IMEI 2, Android ID, nomor seri, IMSI} identitas bersama ruang ini; null bila tidak aktif. */
+    public static String[] roomIdentity(int userId) {
+        String room = readRoomSeed(userId);
+        if (room == null) return null;
+        Info i = new Info(room, new Properties(), readNetSeed(userId));
+        return new String[]{i.imei1, i.imei2, i.androidId, i.serial, i.imsi};
+    }
+
+    /** Buang identitas jaringan lokal ruang ini; yang baru dibuat otomatis saat dibaca berikutnya. */
+    public static void regenerateNetwork(int userId) {
+        File f = new File(new File(BEnvironment.getUserDir(userId), ".vdevice"), "_netseed");
+        if (f.exists() && !f.delete()) {
+            Slog.w(TAG, "Gagal menghapus identitas jaringan: " + f);
+        }
+    }
+
+    /** {SSID, IP lokal, MAC, BSSID} untuk ruang [userId]; dipakai layar pengaturan. */
+    public static String[] localNetwork(int userId) {
+        String seed = readNetSeed(userId);
+        Info i = new Info("x", new Properties(), seed);
+        return new String[]{i.wifiSsid, i.wifiIp, i.wifiMac, i.wifiBssid};
+    }
+
+    /** MAC lokal-administratif unicast (bit 0x02 menyala, 0x01 mati). */
+    private static String mac(String seed, String kind) {
+        byte[] h = hash(seed, kind);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 6; i++) {
+            int b = h[i] & 0xff;
+            if (i == 0) b = (b & 0xfe) | 0x02;
+            if (i > 0) sb.append(':');
+            sb.append(String.format("%02x", b));
+        }
+        return sb.toString();
+    }
+
     private static Properties readCfg(int userId, String pkg) {
         Properties p = new Properties();
         File f = cfgFile(userId, pkg);
@@ -128,7 +234,10 @@ public final class VirtualDeviceId {
 
     /** ID yang berlaku untuk salinan [pkg] di ruang [userId]. */
     public static Info infoFor(int userId, String pkg) {
-        return new Info(readSeed(userId, pkg), readCfg(userId, pkg));
+        // Bila ruang memakai identitas bersama, semua aplikasi di ruang itu (termasuk yang dipasang
+        // belakangan) memakai satu set ID yang sama; pengaturan IMEI manual per aplikasi tetap menang.
+        String room = readRoomSeed(userId);
+        return new Info(room != null ? room : readSeed(userId, pkg), readCfg(userId, pkg), readNetSeed(userId));
     }
 
     /** Isi IMEI sendiri. Aplikasi salinan harus dihentikan agar proses barunya membacanya. */
@@ -210,6 +319,14 @@ public final class VirtualDeviceId {
     public static boolean isEnabled() { return current().enabled; }
 
     public static String androidId() { return current().androidId; }
+
+    public static String wifiSsid() { return current().wifiSsid; }
+
+    public static String wifiIp() { return current().wifiIp; }
+
+    public static String wifiMac() { return current().wifiMac; }
+
+    public static String wifiBssid() { return current().wifiBssid; }
 
     public static String serial() { return current().serial; }
 

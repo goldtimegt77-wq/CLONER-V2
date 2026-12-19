@@ -26,6 +26,27 @@
             app:showAsAction="never" />
 
     <item
+            android:id="@+id/main_room_identity"
+            android:title="@string/roomid_menu"
+            app:showAsAction="never" />
+    <item
+            android:id="@+id/main_local_net"
+            android:title="@string/localnet_menu"
+            app:showAsAction="never" />
+    <item
+            android:id="@+id/main_change_ip"
+            android:title="@string/proxy_change_menu"
+            app:showAsAction="never" />
+    <item
+            android:id="@+id/main_proxy_pool"
+            android:title="@string/proxy_pool_menu"
+            app:showAsAction="never" />
+    <item
+            android:id="@+id/main_space_proxy"
+            android:title="@string/proxy_space_menu"
+            app:showAsAction="never" />
+
+    <item
             android:id="@+id/main_hidden_apps"
             android:title="@string/hma_hidden_menu"
             app:showAsAction="never" />

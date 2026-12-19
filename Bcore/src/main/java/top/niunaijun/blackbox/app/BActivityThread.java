@@ -367,6 +367,10 @@ public class BActivityThread extends IBActivityThread.Stub {
             VirtualDeviceId.applyBuildSpoof(BActivityThread.getUserId(), packageName);
         } catch (Throwable ignored) {
         }
+        try {
+            top.niunaijun.blackbox.utils.AppProxyConfig.apply(BActivityThread.getUserId(), packageName);
+        } catch (Throwable ignored) {
+        }
 
         PackageInfo packageInfo = BlackBoxCore.getBPackageManager().getPackageInfo(packageName, PackageManager.GET_PROVIDERS, BActivityThread.getUserId());
         ApplicationInfo applicationInfo = packageInfo.applicationInfo;

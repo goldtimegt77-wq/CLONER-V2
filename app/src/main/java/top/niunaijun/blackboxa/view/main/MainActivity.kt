@@ -556,6 +556,21 @@ class MainActivity : LoadingActivity() {
                 R.id.main_setting -> {
                     SettingActivity.start(this)
                 }
+                R.id.main_room_identity -> {
+                    fragmentList.getOrNull(viewBinding.viewPager.currentItem)?.showRoomIdentity()
+                }
+                R.id.main_local_net -> {
+                    fragmentList.getOrNull(viewBinding.viewPager.currentItem)?.showLocalNet()
+                }
+                R.id.main_change_ip -> {
+                    fragmentList.getOrNull(viewBinding.viewPager.currentItem)?.showChangeIp()
+                }
+                R.id.main_proxy_pool -> {
+                    fragmentList.getOrNull(viewBinding.viewPager.currentItem)?.showProxyPool()
+                }
+                R.id.main_space_proxy -> {
+                    fragmentList.getOrNull(viewBinding.viewPager.currentItem)?.showSpaceProxy()
+                }
                 R.id.main_hidden_apps -> {
                     fragmentList.getOrNull(viewBinding.viewPager.currentItem)?.showHiddenManager()
                 }

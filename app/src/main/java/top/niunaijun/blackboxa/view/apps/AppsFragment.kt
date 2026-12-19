@@ -405,6 +405,10 @@ class AppsFragment : Fragment() {
                                         showHideApps(data)
                                     }
 
+                                    R.id.app_proxy -> {
+                                        showProxyDialog(data)
+                                    }
+
                                     R.id.app_hide_from_space -> {
                                         hideFromSpace(data)
                                     }
@@ -640,6 +644,274 @@ class AppsFragment : Fragment() {
     private fun updateSelectionBar() {
         viewBinding.multiLaunchCount.text =
                 getString(R.string.multi_launch_count, appsAdapter.selectedPackages.size)
+    }
+
+    /** Proxy (SOCKS5/HTTP) milik sendiri per aplikasi kloning, agar IP-nya berbeda. */
+    private fun showProxyDialog(info: AppInfo) = showProxyFor(info.packageName, info.name)
+
+    /** Proxy bawaan untuk SEMUA aplikasi di ruang ini (aplikasi dengan proxy sendiri tetap memakai miliknya). */
+    /** Satu set ID (IMEI, Android ID, serial, IMSI) untuk SEMUA aplikasi di ruang ini. */
+    fun showRoomIdentity() {
+        try {
+            val ctx = requireContext()
+            val uid = userID
+            val vd = top.niunaijun.blackbox.utils.VirtualDeviceId
+            val ids = vd.roomIdentity(uid)
+            val pkgs = allApps.map { it.packageName }
+            fun stopAll() {
+                Thread {
+                    for (p in pkgs) {
+                        try {
+                            BlackBoxCore.get().stopPackage(p, uid)
+                        } catch (e: Throwable) {
+                        }
+                    }
+                }.start()
+            }
+            val b = androidx.appcompat.app.AlertDialog.Builder(ctx).setTitle(R.string.roomid_title)
+            if (ids == null) {
+                b.setMessage(R.string.roomid_off)
+                b.setPositiveButton(R.string.roomid_enable) { _, _ ->
+                    vd.enableRoomIdentity(uid, false)
+                    stopAll()
+                    toast(R.string.roomid_done)
+                }
+            } else {
+                b.setMessage(getString(R.string.roomid_on, ids[0], ids[1], ids[2], ids[3], ids[4]))
+                b.setPositiveButton(R.string.roomid_regen) { _, _ ->
+                    vd.enableRoomIdentity(uid, true)
+                    stopAll()
+                    toast(R.string.roomid_done)
+                }
+                b.setNeutralButton(R.string.roomid_disable) { _, _ ->
+                    vd.disableRoomIdentity(uid)
+                    stopAll()
+                    toast(R.string.roomid_done)
+                }
+            }
+            b.setNegativeButton(R.string.device_info_close, null).show()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error showing room identity: ${e.message}")
+        }
+    }
+
+    /** Identitas jaringan lokal ruang ini (SSID, IP lokal, MAC, BSSID) yang dilihat aplikasi. */
+    fun showLocalNet() {
+        try {
+            val ctx = requireContext()
+            val v = top.niunaijun.blackbox.utils.VirtualDeviceId.localNetwork(userID)
+            val msg = getString(R.string.localnet_body, v[0], v[1], v[2], v[3])
+            val uid = userID
+            val pkgs = allApps.map { it.packageName }
+            androidx.appcompat.app.AlertDialog.Builder(ctx)
+                    .setTitle(R.string.localnet_title)
+                    .setMessage(msg)
+                    .setPositiveButton(R.string.localnet_regen) { _, _ ->
+                        top.niunaijun.blackbox.utils.VirtualDeviceId.regenerateNetwork(uid)
+                        Thread {
+                            for (p in pkgs) {
+                                try {
+                                    BlackBoxCore.get().stopPackage(p, uid)
+                                } catch (e: Throwable) {
+                                }
+                            }
+                        }.start()
+                        toast(R.string.localnet_done)
+                    }
+                    .setNegativeButton(R.string.device_info_close, null)
+                    .show()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error showing local network: ${e.message}")
+        }
+    }
+
+    /** Daftar proxy ruang ini; dipakai tombol "Ganti IP". */
+    fun showProxyPool() {
+        try {
+            val ctx = requireContext()
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            val box = android.widget.LinearLayout(ctx)
+            box.orientation = android.widget.LinearLayout.VERTICAL
+            box.setPadding(pad, pad / 2, pad, 0)
+            val et = android.widget.EditText(ctx)
+            et.setText(top.niunaijun.blackbox.utils.AppProxyConfig.getPoolText(userID))
+            et.setHint(R.string.proxy_pool_hint)
+            et.minLines = 6
+            et.gravity = android.view.Gravity.TOP or android.view.Gravity.START
+            et.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                    InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            box.addView(et)
+            val note = android.widget.TextView(ctx)
+            note.setText(R.string.proxy_pool_note)
+            note.setPadding(0, pad / 2, 0, 0)
+            box.addView(note)
+            androidx.appcompat.app.AlertDialog.Builder(ctx)
+                    .setTitle(R.string.proxy_pool_title)
+                    .setView(box)
+                    .setPositiveButton(R.string.done) { _, _ ->
+                        top.niunaijun.blackbox.utils.AppProxyConfig.setPoolText(userID, et.text.toString())
+                        top.niunaijun.blackbox.utils.AppProxyConfig.setPoolIndex(userID, 0)
+                        toast(R.string.proxy_pool_saved)
+                    }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error showing proxy pool: ${e.message}")
+        }
+    }
+
+    /** Ganti IP ruang ini: ambil proxy berikutnya dari daftar, uji, pasang, lalu hentikan aplikasi di ruang ini. */
+    fun showChangeIp() {
+        try {
+            val pool = top.niunaijun.blackbox.utils.AppProxyConfig.parsePool(top.niunaijun.blackbox.utils.AppProxyConfig.getPoolText(userID))
+            if (pool.isEmpty()) {
+                toast(R.string.proxy_change_empty)
+                showProxyPool()
+                return
+            }
+            toast(R.string.proxy_change_progress)
+            val uid = userID
+            val pkgs = allApps.map { it.packageName }
+            val doneFmt = getString(R.string.proxy_change_done)
+            val failMsg = getString(R.string.proxy_change_fail)
+            Thread {
+                var found: String? = null
+                val n = pool.size
+                var idx = top.niunaijun.blackbox.utils.AppProxyConfig.getPoolIndex(uid)
+                var tries = 0
+                while (tries < minOf(n, 6) && found == null) {
+                    val c = pool[((idx % n) + n) % n]
+                    idx++
+                    tries++
+                    try {
+                        val ip = top.niunaijun.blackbox.utils.AppProxyConfig.testPublicIp(c)
+                        if (ip.isNotEmpty()) {
+                            top.niunaijun.blackbox.utils.AppProxyConfig.set(uid, top.niunaijun.blackbox.utils.AppProxyConfig.SPACE_KEY, c)
+                            found = ip
+                        }
+                    } catch (e: Throwable) {
+                    }
+                }
+                top.niunaijun.blackbox.utils.AppProxyConfig.setPoolIndex(uid, idx)
+                if (found != null) {
+                    for (p in pkgs) {
+                        try {
+                            BlackBoxCore.get().stopPackage(p, uid)
+                        } catch (e: Throwable) {
+                        }
+                    }
+                }
+                val result = found
+                activity?.runOnUiThread {
+                    if (result != null) toast(String.format(doneFmt, result)) else toast(failMsg)
+                }
+            }.start()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error changing IP: ${e.message}")
+        }
+    }
+
+    fun showSpaceProxy() {
+        showProxyFor(top.niunaijun.blackbox.utils.AppProxyConfig.SPACE_KEY, getString(R.string.proxy_space_label))
+    }
+
+    private fun showProxyFor(key: String, label: String) {
+        try {
+            val ctx = requireContext()
+            val cur = top.niunaijun.blackbox.utils.AppProxyConfig.get(userID, key)
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            val box = android.widget.LinearLayout(ctx)
+            box.orientation = android.widget.LinearLayout.VERTICAL
+            box.setPadding(pad, pad / 2, pad, 0)
+
+            val typeSpinner = android.widget.Spinner(ctx)
+            typeSpinner.adapter = android.widget.ArrayAdapter(
+                    ctx, android.R.layout.simple_spinner_dropdown_item, arrayOf("SOCKS5", "HTTP"))
+            typeSpinner.setSelection(if (cur?.type == "HTTP") 1 else 0)
+
+            fun field(hintRes: Int, text: String, type: Int): android.widget.EditText {
+                val e = android.widget.EditText(ctx)
+                e.setHint(hintRes)
+                e.setText(text)
+                e.inputType = type
+                e.setSingleLine()
+                return e
+            }
+            val host = field(R.string.proxy_host, cur?.host ?: "",
+                    InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+            val port = field(R.string.proxy_port, if (cur != null) cur.port.toString() else "",
+                    InputType.TYPE_CLASS_NUMBER)
+            val user = field(R.string.proxy_user, cur?.user ?: "", InputType.TYPE_CLASS_TEXT)
+            val pass = field(R.string.proxy_pass, cur?.pass ?: "",
+                    InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+            box.addView(typeSpinner)
+            box.addView(host)
+            box.addView(port)
+            box.addView(user)
+            box.addView(pass)
+
+            // Isi cepat bila memakai NekoBox (aplikasi terpisah) yang membuka port lokal 2080.
+            val fillNeko = android.widget.Button(ctx)
+            fillNeko.setText(R.string.proxy_fill_neko)
+            fillNeko.setOnClickListener {
+                typeSpinner.setSelection(0)
+                host.setText("127.0.0.1")
+                port.setText("2080")
+                user.setText("")
+                pass.setText("")
+            }
+            box.addView(fillNeko)
+
+            fun readConfig(): top.niunaijun.blackbox.utils.AppProxyConfig.Config? {
+                val c = top.niunaijun.blackbox.utils.AppProxyConfig.Config()
+                c.type = typeSpinner.selectedItem.toString()
+                c.host = host.text.toString().trim()
+                c.port = port.text.toString().trim().toIntOrNull() ?: 0
+                c.user = user.text.toString()
+                c.pass = pass.text.toString()
+                return if (c.isValid) c else null
+            }
+
+            val dialog = AlertDialog.Builder(ctx)
+                    .setTitle(getString(R.string.proxy_title, label))
+                    .setView(box)
+                    .setPositiveButton(R.string.hma_save) { _, _ ->
+                        val c = readConfig()
+                        if (c == null) {
+                            toast(R.string.proxy_invalid)
+                        } else {
+                            top.niunaijun.blackbox.utils.AppProxyConfig.set(userID, key, c)
+                            toast(R.string.proxy_saved)
+                        }
+                    }
+                    .setNeutralButton(R.string.proxy_test, null)
+                    .setNegativeButton(R.string.proxy_remove) { _, _ ->
+                        top.niunaijun.blackbox.utils.AppProxyConfig.set(userID, key, null)
+                        toast(R.string.proxy_removed)
+                    }
+                    .create()
+            dialog.show()
+            // Tombol "Uji" tidak menutup dialog.
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                val c = readConfig()
+                if (c == null) {
+                    toast(R.string.proxy_invalid)
+                } else {
+                    toast(R.string.proxy_testing)
+                    Thread {
+                        val msg = try {
+                            ctx.getString(R.string.proxy_test_ok,
+                                    top.niunaijun.blackbox.utils.AppProxyConfig.testPublicIp(c))
+                        } catch (e: Exception) {
+                            ctx.getString(R.string.proxy_test_fail, e.message ?: e.javaClass.simpleName)
+                        }
+                        activity?.runOnUiThread { toast(msg) }
+                    }.start()
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error showing proxy dialog: ${e.message}")
+        }
     }
 
     /** HMA: sembunyikan aplikasi dari daftar ruang ini (bisa dikembalikan lewat menu Aplikasi tersembunyi). */

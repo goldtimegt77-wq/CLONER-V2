@@ -28,6 +28,9 @@ public class NativeCore {
 
     public static native void init(int apiLevel);
 
+    /** Alihkan koneksi TCP native lewat proxy. type: 0 = SOCKS5, 1 = HTTP CONNECT; hostIp harus alamat IP. */
+    public static native void setNetProxy(int type, String hostIp, int port, String user, String pass);
+
     public static native void enableIO();
 
     public static native void addIORule(String targetPath, String relocatePath);

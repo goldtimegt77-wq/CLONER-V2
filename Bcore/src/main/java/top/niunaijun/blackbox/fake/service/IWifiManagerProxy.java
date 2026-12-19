@@ -43,9 +43,21 @@ public class IWifiManagerProxy extends BinderInvocationStub {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             WifiInfo wifiInfo = (WifiInfo) method.invoke(who, args);
-            BRWifiInfo.get(wifiInfo)._set_mBSSID("ac:62:5a:82:65:c4");
-            BRWifiInfo.get(wifiInfo)._set_mMacAddress("ac:62:5a:82:65:c4");
-            BRWifiInfo.get(wifiInfo)._set_mWifiSsid(BRWifiSsid.get().createFromAsciiEncoded("BlackBox_Wifi"));
+            if (wifiInfo == null) return null;
+            try {
+                // Satu ruang = satu identitas jaringan lokal yang tetap (bukan nilai yang sama untuk semua).
+                if (!top.niunaijun.blackbox.utils.VirtualDeviceId.isEnabled()) return wifiInfo;
+                BRWifiInfo.get(wifiInfo)._set_mBSSID(top.niunaijun.blackbox.utils.VirtualDeviceId.wifiBssid());
+                BRWifiInfo.get(wifiInfo)._set_mMacAddress(top.niunaijun.blackbox.utils.VirtualDeviceId.wifiMac());
+                BRWifiInfo.get(wifiInfo)._set_mWifiSsid(BRWifiSsid.get().createFromAsciiEncoded(
+                        top.niunaijun.blackbox.utils.VirtualDeviceId.wifiSsid()));
+                try {
+                    BRWifiInfo.get(wifiInfo)._set_mIpAddress(java.net.InetAddress.getByName(
+                            top.niunaijun.blackbox.utils.VirtualDeviceId.wifiIp()));
+                } catch (Throwable ignored) {
+                }
+            } catch (Throwable ignored) {
+            }
             return wifiInfo;
         }
 
