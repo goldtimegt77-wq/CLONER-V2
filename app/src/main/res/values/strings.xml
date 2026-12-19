@@ -124,6 +124,11 @@
     <string name="multi_launch_count">%1$d dipilih</string>
     <string name="multi_launch_none">Pilih minimal satu aplikasi</string>
     <string name="multi_launch_result">%1$d dari %2$d aplikasi dibuka</string>
+    <string name="hma_hide_space_menu">Sembunyikan dari daftar ruang</string>
+    <string name="hma_hidden_menu">Aplikasi tersembunyi</string>
+    <string name="hma_hidden_title">Aplikasi tersembunyi (hapus centang untuk menampilkan)</string>
+    <string name="hma_hidden_none">Tidak ada aplikasi tersembunyi di ruang ini</string>
+    <string name="hma_hidden_done">Disembunyikan dari daftar ruang. Tampilkan lagi lewat menu ⋮ &gt; Aplikasi tersembunyi.</string>
     <string name="hma_menu">Sembunyikan Aplikasi (HMA)</string>
     <string name="hma_title">Sembunyikan dari: %1$s</string>
     <string name="hma_save">Simpan</string>

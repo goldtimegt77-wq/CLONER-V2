@@ -555,6 +555,9 @@ class MainActivity : LoadingActivity() {
                 R.id.main_setting -> {
                     SettingActivity.start(this)
                 }
+                R.id.main_hidden_apps -> {
+                    fragmentList.getOrNull(viewBinding.viewPager.currentItem)?.showHiddenManager()
+                }
                 R.id.fake_location -> {
                     
                     val intent = Intent(this, FakeManagerActivity::class.java)

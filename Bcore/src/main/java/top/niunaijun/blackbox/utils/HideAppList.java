@@ -78,6 +78,19 @@ public final class HideAppList {
         }
     }
 
+    // ---------- sembunyikan dari DAFTAR RUANG (tampilan aplikasi utama) ----------
+
+    private static final String GRID_FILE = "_grid";
+
+    /** Paket yang disembunyikan dari daftar/tampilan ruang [userId]. */
+    public static Set<String> getGridHidden(int userId) {
+        return get(userId, GRID_FILE);
+    }
+
+    public static void setGridHidden(int userId, Set<String> hidden) {
+        set(userId, GRID_FILE, hidden);
+    }
+
     // ---------- dipanggil di proses aplikasi salinan (hook PackageManager) ----------
 
     /** true bila [target] harus disembunyikan dari aplikasi yang sedang berjalan. */

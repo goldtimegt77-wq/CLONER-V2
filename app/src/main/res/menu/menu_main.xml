@@ -26,6 +26,11 @@
             app:showAsAction="never" />
 
     <item
+            android:id="@+id/main_hidden_apps"
+            android:title="@string/hma_hidden_menu"
+            app:showAsAction="never" />
+
+    <item
             android:id="@+id/main_setting"
             android:title="@string/setting"
             app:showAsAction="never" />

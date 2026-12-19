@@ -54,6 +54,7 @@ class AppsFragment : Fragment() {
 
     private var popupMenu: PopupMenu? = null
     private val appsAdapter = AppsAdapter()
+    private var serviceCallbackRegistered = false
 
     // Daftar lengkap (belum difilter) dan kata kunci pencarian saat ini
     private var allApps: List<AppInfo> = emptyList()
@@ -201,17 +202,26 @@ class AppsFragment : Fragment() {
             super.onStart()
             
             
-            try {
-                BlackBoxCore.get().addServiceAvailableCallback {
-                    Log.d(TAG, "Services became available, refreshing app list")
-                    
-                    viewModel.getInstalledAppsWithRetry(userID)
+            // Callback didaftarkan SEKALI per fragment. Dulu didaftarkan di setiap onStart
+            // sehingga menumpuk (bocor memori) dan memuat ulang daftar berkali-kali.
+            if (!serviceCallbackRegistered) {
+                serviceCallbackRegistered = true
+                try {
+                    BlackBoxCore.get().addServiceAvailableCallback {
+                        Log.d(TAG, "Services became available, refreshing app list")
+
+                        viewModel.getInstalledAppsWithRetry(userID)
+                    }
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error registering service available callback: ${e.message}")
                 }
-            } catch (e: Exception) {
-                Log.e(TAG, "Error registering service available callback: ${e.message}")
             }
-            
-            viewModel.getInstalledAppsWithRetry(userID)
+
+            // initData() sudah memuat daftar. Muat ulang di onStart hanya bila masih kosong;
+            // sebelumnya setiap kembali dari aplikasi kloning seluruh ikon dimuat ulang (berat).
+            if (allApps.isEmpty()) {
+                viewModel.getInstalledAppsWithRetry(userID)
+            }
         } catch (e: Exception) {
             Log.e(TAG, "Error in onStart: ${e.message}")
         }
@@ -394,6 +404,10 @@ class AppsFragment : Fragment() {
                                         showHideApps(data)
                                     }
 
+                                    R.id.app_hide_from_space -> {
+                                        hideFromSpace(data)
+                                    }
+
                                     R.id.app_multi_launch -> {
                                         startSelection(data.packageName)
                                     }
@@ -494,17 +508,22 @@ class AppsFragment : Fragment() {
     private fun applyFilter() {
         try {
             val q = searchQuery
+            // Aplikasi yang disembunyikan dari daftar ruang (fitur HMA) tidak ditampilkan.
+            val gridHidden = top.niunaijun.blackbox.utils.HideAppList.getGridHidden(userID)
+            val visibleApps =
+                    if (gridHidden.isEmpty()) allApps
+                    else allApps.filter { !gridHidden.contains(it.packageName) }
             val shown =
                     if (q.isEmpty()) {
-                        allApps
+                        visibleApps
                     } else {
-                        allApps.filter {
+                        visibleApps.filter {
                             it.name.contains(q, ignoreCase = true) ||
                                     it.packageName.contains(q, ignoreCase = true)
                         }
                     }
             mAdapter.setItems(shown)
-            if (allApps.isEmpty()) {
+            if (visibleApps.isEmpty()) {
                 viewBinding.stateView.showEmpty()
             } else {
                 viewBinding.stateView.showContent()
@@ -620,6 +639,54 @@ class AppsFragment : Fragment() {
     private fun updateSelectionBar() {
         viewBinding.multiLaunchCount.text =
                 getString(R.string.multi_launch_count, appsAdapter.selectedPackages.size)
+    }
+
+    /** HMA: sembunyikan aplikasi dari daftar ruang ini (bisa dikembalikan lewat menu Aplikasi tersembunyi). */
+    private fun hideFromSpace(info: AppInfo) {
+        try {
+            val set = top.niunaijun.blackbox.utils.HideAppList.getGridHidden(userID).toMutableSet()
+            set.add(info.packageName)
+            top.niunaijun.blackbox.utils.HideAppList.setGridHidden(userID, set)
+            applyFilter()
+            toast(R.string.hma_hidden_done)
+        } catch (e: Exception) {
+            Log.e(TAG, "Error hiding from space: ${e.message}")
+        }
+    }
+
+    /** Dipanggil dari menu utama: kelola aplikasi yang disembunyikan dari daftar ruang. */
+    fun showHiddenManager() {
+        try {
+            val hidden = top.niunaijun.blackbox.utils.HideAppList.getGridHidden(userID)
+            val list = allApps.filter { hidden.contains(it.packageName) }
+            if (list.isEmpty()) {
+                toast(R.string.hma_hidden_none)
+                return
+            }
+            val names = list.map { it.name }.toTypedArray()
+            val keepHidden = BooleanArray(list.size) { true }
+            AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.hma_hidden_title)
+                    .setMultiChoiceItems(names, keepHidden) { _, which, isChecked ->
+                        keepHidden[which] = isChecked
+                    }
+                    .setPositiveButton(R.string.hma_save) { _, _ ->
+                        try {
+                            val newSet = hidden.toMutableSet()
+                            list.forEachIndexed { i, app ->
+                                if (!keepHidden[i]) newSet.remove(app.packageName)
+                            }
+                            top.niunaijun.blackbox.utils.HideAppList.setGridHidden(userID, newSet)
+                            applyFilter()
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Error restoring hidden apps: ${e.message}")
+                        }
+                    }
+                    .setNegativeButton(R.string.device_info_close, null)
+                    .show()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error showing hidden manager: ${e.message}")
+        }
     }
 
     /** Sembunyikan Aplikasi (HMA): pilih aplikasi lain di ruang ini yang tidak boleh dilihat [info]. */
