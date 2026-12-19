@@ -24,7 +24,7 @@
             android:id="@+id/multiLaunchBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/primary"
+            android:background="@drawable/bg_multi_bar"
             android:elevation="8dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"

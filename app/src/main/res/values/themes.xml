@@ -15,6 +15,9 @@
 
         <item name="actionMenuTextColor">@color/primary_text</item>
         <item name="android:windowBackground">@color/bg_window</item>
+        <!-- Bilah navigasi menyatu dengan latar aplikasi, ikon gelap -->
+        <item name="android:navigationBarColor">@color/bg_window</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
 
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
