@@ -55,14 +55,6 @@ class AppsAdapter : RVHolderFactory() {
                 binding.icon.scaleType = ImageView.ScaleType.CENTER_CROP
                 
                 
-                itemView.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
-                    override fun onPreDraw(): Boolean {
-                        if (isAttached) {
-                            itemView.viewTreeObserver.removeOnPreDrawListener(this)
-                        }
-                        return true
-                    }
-                })
             } catch (e: Exception) {
                 Log.e(TAG, "Error initializing ViewHolder: ${e.message}")
             }
