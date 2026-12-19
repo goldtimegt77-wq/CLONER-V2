@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.util
 
+import top.niunaijun.blackbox.utils.Slog
 import android.util.Log
 import java.lang.Runtime
 
@@ -68,7 +69,7 @@ object MemoryManager {
             val memoryUsage = getMemoryUsagePercentage()
 
             if (memoryUsage > 70) {
-                Log.d(TAG, "Memory usage high (${memoryUsage}%), optimizing for RecyclerView")
+                Slog.d(TAG, "Memory usage high (${memoryUsage}%), optimizing for RecyclerView")
 
                 
             }

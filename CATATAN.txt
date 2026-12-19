@@ -1,9 +1,8 @@
-HMA DIPERBAIKI: sekarang ada 2 jenis penyembunyian (6 file, unggah ke repo CLONER-V2)
-
-1) "Sembunyikan Aplikasi (HMA)" (tekan lama aplikasi A): pilih aplikasi lain yang TIDAK BOLEH DILIHAT
-   oleh A. Itu hanya memengaruhi pandangan A, bukan tampilan daftar ruang.
-2) BARU: "Sembunyikan dari daftar ruang" (tekan lama aplikasi): aplikasi hilang dari tampilan ruang.
-   Kembalikan lewat menu titik tiga > "Aplikasi tersembunyi" (hapus centang > Simpan).
-   Hanya menyembunyikan di tampilan; aplikasi tetap terpasang dan tetap terlihat oleh aplikasi lain.
-Urutan hasil jika mengurutkan ikon: aplikasi tersembunyi dipindah ke akhir urutan.
-Setelah mengubah pilihan jenis 1, hentikan lalu buka lagi aplikasinya.
+PAKET LANJUTAN (13 file). Unggah ke repo CLONER-V2 SETELAH paket sebelumnya (file ini lebih baru).
+1. RockerView.java: status gambar joystick tidak lagi static (saling memengaruhi), diaktifkan ulang
+   saat surface dibuat, dan lockCanvas null tidak lagi menyebabkan NPE berulang.
+2. IPackageManagerProxy.java: HMA kini juga menyaring pencarian activity (queryIntentActivities),
+   jalur yang dipakai aplikasi untuk membaca daftar peluncur.
+3. Pengaturan > "Bagikan log crash": mengirim 5 log crash terbaru lewat menu Bagikan.
+4. Log Log.d/v/i di kode aplikasi utama dialihkan ke Slog (mati secara default) -> lebih ringan.
+Tidak dikerjakan: R8/minify (berisiko merusak fitur berbasis refleksi tanpa bisa diuji build).

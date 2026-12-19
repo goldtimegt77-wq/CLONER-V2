@@ -20,6 +20,11 @@
                 android:summary="@string/jump_gms"/>
 
         <Preference
+                android:key="share_crash_logs"
+                android:title="@string/share_crash_logs"
+                android:summary="@string/share_crash_logs_summary"/>
+
+        <Preference
                 android:key="ip_finder"
                 android:title="@string/ip_finder_menu"
                 android:summary="@string/ip_finder_menu_summary"/>

@@ -36,8 +36,10 @@ public class RockerView extends SurfaceView implements Runnable, SurfaceHolder.C
     private SurfaceHolder mHolder;
     private static Thread mDrawThread;
     private static Thread mCallbackThread;
-    private static boolean mDrawOk = true;
-    private static boolean mCallbackOk = true;
+    // Instance + volatile (dulu static: status satu joystick memengaruhi semua instance, dan
+    // thread tidak membaca perubahan nilai dengan benar).
+    private volatile boolean mDrawOk = true;
+    private volatile boolean mCallbackOk = true;
 
     private Paint mPaint;
 
@@ -170,6 +172,8 @@ public class RockerView extends SurfaceView implements Runnable, SurfaceHolder.C
     @Override
     public void surfaceCreated(SurfaceHolder holder) {
         try {
+            mDrawOk = true;
+            mCallbackOk = true;
             mDrawThread = new Thread(this);
             mDrawThread.start();
 
@@ -275,10 +279,12 @@ public class RockerView extends SurfaceView implements Runnable, SurfaceHolder.C
             try {
                 if (canMove) {
                     canvas = mHolder.lockCanvas();
-                    canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+                    if (canvas != null) {
+                        canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
 
-                    drawArea(canvas);
-                    drawRocker(canvas);
+                        drawArea(canvas);
+                        drawRocker(canvas);
+                    }
                 }
                 Thread.sleep(mRefreshCycle);    
 
@@ -286,7 +292,11 @@ public class RockerView extends SurfaceView implements Runnable, SurfaceHolder.C
                 e.printStackTrace();
             } finally {
                 if (canvas != null && canMove) {
-                    mHolder.unlockCanvasAndPost(canvas);
+                    try {
+                        mHolder.unlockCanvasAndPost(canvas);
+                    } catch (Exception ignored) {
+                    }
+                    canvas = null;
                 }
             }
         }

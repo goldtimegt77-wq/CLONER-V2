@@ -2,6 +2,7 @@ package top.niunaijun.blackboxa.view.main
 
 import android.app.Application
 import android.content.Context
+import top.niunaijun.blackbox.utils.Slog
 import android.util.Log
 import java.io.File
 import top.niunaijun.blackbox.BlackBoxCore
@@ -131,7 +132,7 @@ class BlackBoxLoader {
                                         userId: Int
                                 ) {
                                     try {
-                                        Log.d(
+                                        Slog.d(
                                                 TAG,
                                                 "beforeCreateApplication: pkg $packageName, processName $processName,userID:${BActivityThread.getUserId()}"
                                         )
@@ -147,7 +148,7 @@ class BlackBoxLoader {
                                         userId: Int
                                 ) {
                                     try {
-                                        Log.d(
+                                        Slog.d(
                                                 TAG,
                                                 "beforeApplicationOnCreate: pkg $packageName, processName $processName"
                                         )
@@ -166,7 +167,7 @@ class BlackBoxLoader {
                                         userId: Int
                                 ) {
                                     try {
-                                        Log.d(
+                                        Slog.d(
                                                 TAG,
                                                 "afterApplicationOnCreate: pkg $packageName, processName $processName"
                                         )
@@ -305,7 +306,7 @@ class BlackBoxLoader {
             
             try {
                 BlackBoxCore.get().addServiceAvailableCallback {
-                    Log.d(TAG, "Services became available, triggering app list refresh")
+                    Slog.d(TAG, "Services became available, triggering app list refresh")
                     
                     
                 }

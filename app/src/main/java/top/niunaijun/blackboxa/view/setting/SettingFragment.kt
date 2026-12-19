@@ -52,6 +52,7 @@ class SettingFragment : PreferenceFragmentCompat() {
         }
 
         initSendLogs()
+        initShareCrashLogs()
     }
 
     private fun initAppLock() {
@@ -186,6 +187,35 @@ class SettingFragment : PreferenceFragmentCompat() {
             return@setOnPreferenceChangeListener true
         }
     }
+    /** Bagikan log crash terbaru (teks) lewat menu Bagikan, tanpa butuh jaringan/layanan khusus. */
+    private fun initShareCrashLogs() {
+        findPreference<Preference>("share_crash_logs")?.setOnPreferenceClickListener {
+            try {
+                val dir = java.io.File(requireContext().filesDir, "crash_logs")
+                val files = dir.listFiles { f -> f.isFile }?.sortedByDescending { f -> f.lastModified() }
+                        ?.take(5).orEmpty()
+                if (files.isEmpty()) {
+                    toast(R.string.share_crash_logs_none)
+                } else {
+                    val sb = StringBuilder()
+                    sb.append("Perangkat: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE}\n\n")
+                    for (f in files) {
+                        sb.append("===== ${f.name} =====\n")
+                        sb.append(f.readText().take(12000)).append("\n\n")
+                        if (sb.length > 60000) break
+                    }
+                    val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+                    send.type = "text/plain"
+                    send.putExtra(android.content.Intent.EXTRA_TEXT, sb.toString().take(60000))
+                    startActivity(android.content.Intent.createChooser(send, getString(R.string.share_crash_logs)))
+                }
+            } catch (e: Exception) {
+                toast("Gagal membaca log: ${e.message}")
+            }
+            true
+        }
+    }
+
     private fun initSendLogs() {
         val sendLogsPreference: Preference? = findPreference("send_logs")
         sendLogsPreference?.setOnPreferenceClickListener {

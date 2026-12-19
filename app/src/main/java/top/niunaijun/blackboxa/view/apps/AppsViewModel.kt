@@ -5,6 +5,7 @@ import kotlinx.coroutines.delay
 import top.niunaijun.blackboxa.bean.AppInfo
 import top.niunaijun.blackboxa.data.AppsRepository
 import top.niunaijun.blackboxa.view.base.BaseViewModel
+import top.niunaijun.blackbox.utils.Slog
 import android.util.Log
 
 
@@ -40,7 +41,7 @@ class AppsViewModel(private val repo: AppsRepository) : BaseViewModel() {
                 val currentApps = appsLiveData.value
                 if ((currentApps == null || currentApps.isEmpty()) && retryCount < maxRetries) {
                     retryCount++
-                    Log.d("AppsViewModel", "No apps loaded, retrying... (${retryCount}/${maxRetries})")
+                    Slog.d("AppsViewModel", "No apps loaded, retrying... (${retryCount}/${maxRetries})")
                     
                     
                     android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({

@@ -1,6 +1,7 @@
 package top.niunaijun.blackboxa.data
 
 import android.content.pm.ApplicationInfo
+import top.niunaijun.blackbox.utils.Slog
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import top.niunaijun.blackbox.BlackBoxCore
@@ -56,7 +57,7 @@ class FakeLocationRepository {
             installedList.add(info)
         }
 
-        Log.d(TAG, installedList.joinToString(","))
+        Slog.d(TAG, installedList.joinToString(","))
         appsFakeLiveData.postValue(installedList)
     }
 }

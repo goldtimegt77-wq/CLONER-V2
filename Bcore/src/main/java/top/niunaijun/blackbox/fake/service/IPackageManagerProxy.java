@@ -325,6 +325,42 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         }
     }
 
+    /**
+     * HMA: saring hasil pencarian activity (mis. daftar peluncur) supaya aplikasi yang disembunyikan
+     * tidak muncul lewat jalur intent. Hasil asli tetap dipakai bila penyaringan gagal.
+     */
+    @ProxyMethod("queryIntentActivities")
+    public static class QueryIntentActivities extends MethodHook {
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            Object result = method.invoke(who, args);
+            try {
+                if (result == null) return null;
+                boolean isSlice = !(result instanceof List);
+                List<?> original = isSlice
+                        ? (List<?>) result.getClass().getMethod("getList").invoke(result)
+                        : (List<?>) result;
+                if (original == null || original.isEmpty()) return result;
+
+                List<ResolveInfo> filtered = new java.util.ArrayList<>();
+                boolean removed = false;
+                for (Object o : original) {
+                    ResolveInfo ri = (ResolveInfo) o;
+                    String pkg = ri.activityInfo != null ? ri.activityInfo.packageName : null;
+                    if (top.niunaijun.blackbox.utils.HideAppList.isHidden(pkg)) {
+                        removed = true;
+                    } else {
+                        filtered.add(ri);
+                    }
+                }
+                if (!removed) return result;
+                return isSlice ? ParceledListSliceCompat.create(filtered) : filtered;
+            } catch (Throwable e) {
+                return result;
+            }
+        }
+    }
+
     @ProxyMethod("queryIntentReceivers")
     public static class QueryBroadcastReceivers extends MethodHook {
         @Override

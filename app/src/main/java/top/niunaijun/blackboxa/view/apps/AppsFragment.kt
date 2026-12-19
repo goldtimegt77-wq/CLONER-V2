@@ -9,6 +9,7 @@ import android.os.Build
 import android.graphics.Point
 import android.os.Bundle
 import android.text.TextUtils
+import top.niunaijun.blackbox.utils.Slog
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -208,7 +209,7 @@ class AppsFragment : Fragment() {
                 serviceCallbackRegistered = true
                 try {
                     BlackBoxCore.get().addServiceAvailableCallback {
-                        Log.d(TAG, "Services became available, refreshing app list")
+                        Slog.d(TAG, "Services became available, refreshing app list")
 
                         viewModel.getInstalledAppsWithRetry(userID)
                     }

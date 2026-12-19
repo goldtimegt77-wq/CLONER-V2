@@ -7,6 +7,7 @@ import android.net.Uri
 import android.net.VpnService
 import android.os.Bundle
 import android.text.InputType
+import top.niunaijun.blackbox.utils.Slog
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
@@ -228,7 +229,7 @@ class MainActivity : LoadingActivity() {
                                 it == android.content.pm.PackageManager.PERMISSION_GRANTED
                             }
             ) {
-                Log.d(TAG, "Storage permissions granted")
+                Slog.d(TAG, "Storage permissions granted")
             } else {
                 Log.w(TAG, "Storage permissions denied")
             }
@@ -281,7 +282,7 @@ class MainActivity : LoadingActivity() {
                 try {
                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
                         if (android.os.Environment.isExternalStorageManager()) {
-                            Log.d(TAG, "Storage permission granted!")
+                            Slog.d(TAG, "Storage permission granted!")
                         } else {
                             Log.w(TAG, "Storage permission still not granted")
                         }
@@ -299,11 +300,11 @@ class MainActivity : LoadingActivity() {
             val vpnIntent = VpnService.prepare(this)
             if (vpnIntent != null) {
                 
-                Log.d(TAG, "VPN permission not granted, requesting...")
+                Slog.d(TAG, "VPN permission not granted, requesting...")
                 vpnPermissionResult.launch(vpnIntent)
             } else {
                 
-                Log.d(TAG, "VPN permission already granted")
+                Slog.d(TAG, "VPN permission already granted")
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error checking VPN permission: ${e.message}")
@@ -314,7 +315,7 @@ class MainActivity : LoadingActivity() {
             registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
                 try {
                     if (result.resultCode == RESULT_OK) {
-                        Log.d(TAG, "VPN permission granted!")
+                        Slog.d(TAG, "VPN permission granted!")
                         
                     } else {
                         Log.w(TAG, "VPN permission denied by user")

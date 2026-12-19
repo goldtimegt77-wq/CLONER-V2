@@ -2,6 +2,7 @@ package top.niunaijun.blackboxa.data
 
 import android.content.pm.ApplicationInfo
 import android.net.Uri
+import top.niunaijun.blackbox.utils.Slog
 import android.util.Log
 import android.webkit.URLUtil
 import androidx.lifecycle.MutableLiveData
@@ -96,7 +97,7 @@ class AppsRepository {
 
                         
                         if (BlackBoxCore.get().isBlackBoxApp(installedApplication.packageName)) {
-                            Log.d(
+                            Slog.d(
                                     TAG,
                                     "Filtering out BlackBox app: ${installedApplication.packageName}"
                             )
@@ -140,7 +141,7 @@ class AppsRepository {
             loadingLiveData.postValue(true)
             synchronized(mInstalledList) {
                 val blackBoxCore = BlackBoxCore.get()
-                Log.d(TAG, mInstalledList.joinToString(","))
+                Slog.d(TAG, mInstalledList.joinToString(","))
                 val newInstalledList =
                         mInstalledList.map {
                             InstalledAppBean(
@@ -176,8 +177,8 @@ class AppsRepository {
 
             
             val users = blackBoxCore.users
-            Log.d(TAG, "getVmInstallList: userId=$userId, total users=${users.size}")
-            users.forEach { user -> Log.d(TAG, "User: id=${user.id}, name=${user.name}") }
+            Slog.d(TAG, "getVmInstallList: userId=$userId, total users=${users.size}")
+            users.forEach { user -> Slog.d(TAG, "User: id=${user.id}, name=${user.name}") }
 
             val sortListData = AppManager.mRemarkSharedPreferences.getString("AppList$userId", "")
             val sortList = sortListData?.split(",")
@@ -221,12 +222,12 @@ class AppsRepository {
             }
 
             
-            Log.d(
+            Slog.d(
                     TAG,
                     "getVmInstallList: userId=$userId, applicationList.size=${applicationList.size}"
             )
             if (applicationList.isNotEmpty()) {
-                Log.d(TAG, "First app: ${applicationList.first().packageName}")
+                Slog.d(TAG, "First app: ${applicationList.first().packageName}")
             } else {
                 Log.w(TAG, "getVmInstallList: No applications found for userId=$userId")
             }
@@ -292,7 +293,7 @@ class AppsRepository {
 
                     
                     if (index > 0 && index % 50 == 0) {
-                        Log.d(
+                        Slog.d(
                                 TAG,
                                 "getVmInstallList: Processed $index/${sortedApplicationList.size} apps - ${MemoryManager.getMemoryInfo()}"
                         )
@@ -306,7 +307,7 @@ class AppsRepository {
                 }
             }
 
-            Log.d(
+            Slog.d(
                     TAG,
                     "getVmInstallList: processed ${appInfoList.size} apps - ${MemoryManager.getMemoryInfo()}"
             )
@@ -314,12 +315,12 @@ class AppsRepository {
             
             
             if (appInfoList.isEmpty()) {
-                Log.d(
+                Slog.d(
                         TAG,
                         "getVmInstallList: No virtual apps found for userId=$userId, showing empty list (correct for new users)"
                 )
             } else {
-                Log.d(
+                Slog.d(
                         TAG,
                         "getVmInstallList: Showing ${appInfoList.size} virtual apps for userId=$userId"
                 )

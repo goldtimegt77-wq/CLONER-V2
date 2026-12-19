@@ -3,6 +3,7 @@ package top.niunaijun.blackboxa.app.rocker
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import top.niunaijun.blackbox.utils.Slog
 import android.util.Log
 import android.view.Gravity
 import android.widget.FrameLayout
@@ -30,7 +31,7 @@ object RockerManager {
     fun init(application: Application?, userId: Int) {
         try {
             if (isInitialized) {
-                Log.d(TAG, "RockerManager already initialized, skipping...")
+                Slog.d(TAG, "RockerManager already initialized, skipping...")
                 return
             }
 
@@ -47,18 +48,18 @@ object RockerManager {
             }
 
             if (!BLocationManager.isFakeLocationEnable()) {
-                Log.d(TAG, "Fake location is not enabled, RockerManager will not initialize")
+                Slog.d(TAG, "Fake location is not enabled, RockerManager will not initialize")
                 return
             }
 
-            Log.d(TAG, "Initializing RockerManager for userId: $userId")
+            Slog.d(TAG, "Initializing RockerManager for userId: $userId")
 
             val enFloatView = initFloatView()
             if (enFloatView is EnFloatView) {
                 enFloatView.setListener { angle: Float, distance: Float ->
                     changeLocation(distance, angle, application.packageName, userId)
                 }
-                Log.d(TAG, "Floating view initialized successfully")
+                Slog.d(TAG, "Floating view initialized successfully")
             } else {
                 Log.w(TAG, "Failed to initialize floating view")
                 return
@@ -71,7 +72,7 @@ object RockerManager {
                             super.onActivityResumed(activity)
                             try {
                                 FloatingView.get().attach(activity)
-                                Log.d(
+                                Slog.d(
                                         TAG,
                                         "Floating view attached to activity: ${activity.javaClass.simpleName}"
                                 )
@@ -87,7 +88,7 @@ object RockerManager {
                             super.onActivityPaused(activity)
                             try {
                                 FloatingView.get().detach(activity)
-                                Log.d(
+                                Slog.d(
                                         TAG,
                                         "Floating view detached from activity: ${activity.javaClass.simpleName}"
                                 )
@@ -102,7 +103,7 @@ object RockerManager {
             )
 
             isInitialized = true
-            Log.d(
+            Slog.d(
                     TAG,
                     "RockerManager initialized successfully - Floating GPS joystick is now active!"
             )
@@ -125,7 +126,7 @@ object RockerManager {
             view.layoutParams = params
 
             FloatingView.get().customView(view)
-            Log.d(TAG, "Floating view created successfully")
+            Slog.d(TAG, "Floating view created successfully")
 
             FloatingView.get().view
         } catch (e: Exception) {
@@ -142,7 +143,7 @@ object RockerManager {
                 return
             }
 
-            Log.d(
+            Slog.d(
                     TAG,
                     "Changing location - Distance: ${distance}m, Angle: ${angle}°, Current: ${location.latitude}, ${location.longitude}"
             )
@@ -163,7 +164,7 @@ object RockerManager {
             
             BLocationManager.get().setLocation(userId, packageName, newLocation)
 
-            Log.d(TAG, "Location updated - New: ${newLat}, ${newLng}")
+            Slog.d(TAG, "Location updated - New: ${newLat}, ${newLng}")
         } catch (e: Exception) {
             Log.e(TAG, "Error changing location: ${e.message}")
             Log.e(TAG, "Stack trace: ", e)
@@ -197,7 +198,7 @@ object RockerManager {
                 return false
             }
 
-            Log.d(TAG, "All required permissions are granted")
+            Slog.d(TAG, "All required permissions are granted")
             true
         } catch (e: Exception) {
             Log.e(TAG, "Error checking permissions: ${e.message}")
@@ -218,7 +219,7 @@ object RockerManager {
     fun cleanup() {
         try {
             isInitialized = false
-            Log.d(TAG, "RockerManager cleaned up")
+            Slog.d(TAG, "RockerManager cleaned up")
         } catch (e: Exception) {
             Log.e(TAG, "Error during cleanup: ${e.message}")
         }
