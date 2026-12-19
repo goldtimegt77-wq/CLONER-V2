@@ -655,8 +655,7 @@ class AppsFragment : Fragment() {
         try {
             val ctx = requireContext()
             val uid = userID
-            val vd = top.niunaijun.blackbox.utils.VirtualDeviceId
-            val ids = vd.roomIdentity(uid)
+            val ids = VirtualDeviceId.roomIdentity(uid)
             val pkgs = allApps.map { it.packageName }
             fun stopAll() {
                 Thread {
@@ -672,19 +671,19 @@ class AppsFragment : Fragment() {
             if (ids == null) {
                 b.setMessage(R.string.roomid_off)
                 b.setPositiveButton(R.string.roomid_enable) { _, _ ->
-                    vd.enableRoomIdentity(uid, false)
+                    VirtualDeviceId.enableRoomIdentity(uid, false)
                     stopAll()
                     toast(R.string.roomid_done)
                 }
             } else {
                 b.setMessage(getString(R.string.roomid_on, ids[0], ids[1], ids[2], ids[3], ids[4]))
                 b.setPositiveButton(R.string.roomid_regen) { _, _ ->
-                    vd.enableRoomIdentity(uid, true)
+                    VirtualDeviceId.enableRoomIdentity(uid, true)
                     stopAll()
                     toast(R.string.roomid_done)
                 }
                 b.setNeutralButton(R.string.roomid_disable) { _, _ ->
-                    vd.disableRoomIdentity(uid)
+                    VirtualDeviceId.disableRoomIdentity(uid)
                     stopAll()
                     toast(R.string.roomid_done)
                 }
